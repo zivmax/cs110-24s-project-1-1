@@ -170,7 +170,7 @@ test directory contains a basic test and the correspoding result.
 
 #### Input
 
-Input will be a file containing RISC-V instructins. You can assume there are no empty rows and comments and each line ends with a \n. We will use **space** as delimiter instead of comma, e.g. **add x1 x2 x3**.
+Input will be a file containing RISC-V instructins. You can assume there are no empty rows and comments and each line ends with a `\n`. We will use **space** as delimiter instead of comma, e.g. **add x1 x2 x3**.
 
 #### Output
 
