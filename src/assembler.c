@@ -3,7 +3,8 @@
 
 /* DO NOT MODIFY THE GIVEN API*/
 int assembler(FILE *input_file,
-              FILE *output_file) {
-  /*YOUR CODE HERE*/
-  return 0;
+              FILE *output_file)
+{
+    /*YOUR CODE HERE*/
+    return 0;
 }
