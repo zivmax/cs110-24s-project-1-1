@@ -42,7 +42,7 @@ We will have 42 instructions and 6 pseudo-instructions to assemble. The instruct
 |srl rd, rs1, rs2|0x5|0x00|R[rd] ← R[rs1] >> R[rs2]|
 |sra rd, rs1, rs2|0x5|0x20|R[rd] ← R[rs1] >> R[rs2]|
 |or rd, rs1, rs2|0x6|0x00|R[rd] ← R[rs1] \| R[rs2]|
-|rem rd, rs1, rs2|0x6|0x01|R[rd] ← (R[rs1] % R[rs2]|
+|rem rd, rs1, rs2|0x6|0x01|R[rd] ← R[rs1] % R[rs2]|
 |and rd, rs1, rs2|0x7|0x00|R[rd] ← R[rs1] & R[rs2]|
 |lb rd, offset(rs1)|I|0x03|0x0||R[rd] ← SignExt(Mem(R[rs1] + offset, byte))|
 |lh rd, offset(rs1)|0x1||R[rd] ← SignExt(Mem(R[rs1] + offset, half))|
