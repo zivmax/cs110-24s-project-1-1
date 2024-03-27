@@ -41,7 +41,6 @@ typedef enum {
     NODE_INSTRUCTION,
     NODE_REGISTER,
     NODE_IMMEDIATE,
-    NODE_ADDRESSING
 } NodeType;
 
 // AST Node
