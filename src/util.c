@@ -5,7 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Helper function to determine if a string represents an instruction
+// Begin Tokenization Utility Functions
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 static bool isInstruction(const char *str)
 {
     // Example check for a very limited set of instructions
@@ -26,7 +28,6 @@ static bool isInstruction(const char *str)
     return false;
 }
 
-// Helper function to determine if a string represents a register
 static bool isRegister(const char *str)
 {
     // Check for numeric registers x0 - x31
@@ -54,7 +55,6 @@ static bool isRegister(const char *str)
     return false;
 }
 
-// Helper function to determine if a string represents an immediate value
 static bool isImmediate(const char *str)
 {
     if (str == NULL || *str == '\0') { return false; }
@@ -73,7 +73,6 @@ static bool isImmediate(const char *str)
     return true;
 }
 
-// Helper function to determine if a string represents an offset addressing
 static bool isAddressing(const char *str)
 {
     const char *l_paren = strchr(str, '(');
@@ -140,7 +139,7 @@ static TokenType determine_token_type(Token tok)
 }
 
 
-size_t tokenize(char *line, Token * toks)
+size_t tokenize(char *line, Token *toks)
 {
     if (!toks)
     {
@@ -173,6 +172,23 @@ size_t tokenize(char *line, Token * toks)
     return tok_count;
 }
 
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+// End Tokenization Utility Functions
+
+
+// Begin Parsing Utility Functions
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ASTNode *parse(Token *tokens)
+{
+    
+}
+
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+// End Parsing Utility Functions
+
+
+// Begin Printing Utility Functions (!!!DON'T TOUCH!!!)
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 /* Store code into file_ under fixed format */
 void dump_code(FILE *file_, uint32_t code) { fprintf(file_, "0x%.8X\n", code); }
@@ -182,3 +198,6 @@ void dump_error_information(FILE *file_)
 {
     fprintf(file_, "Assembling Error\n");
 }
+
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+// End Printing Utility Functions (!!!DON'T TOUCH!!!)
