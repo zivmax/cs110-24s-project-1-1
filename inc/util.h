@@ -12,6 +12,7 @@ typedef enum {
     TOKEN_INSTRUCTION,
     TOKEN_REGISTER,
     TOKEN_IMMEDIATE,
+    TOKEN_ADDRESSING,
     TOKEN_UNKNOWN
 } TokenType;
 
@@ -29,7 +30,8 @@ Token *tokenize(char *line);
 typedef enum {
     NODE_INSTRUCTION,
     NODE_REGISTER,
-    NODE_IMMEDIATE
+    NODE_IMMEDIATE,
+    NODE_ADDRESSING
 } NodeType;
 
 // AST Node
