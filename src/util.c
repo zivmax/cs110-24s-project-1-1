@@ -165,9 +165,9 @@ static TokenType determine_token_type(Token tok)
 
 int tokenize(char *line, Token *toks)
 {
-    if (!toks)
+    if (!toks || !line)
     {
-        perror("Failed to allocate tokens");
+        perror("Null input in `tokenize`");
         exit(EXIT_FAILURE);
     }
 
