@@ -73,6 +73,47 @@ static bool isImmediate(const char *str)
     return true;
 }
 
+// Helper function to determine if a string represents an offset addressing
+static bool isAddressing(const char *str)
+{
+    const char *l_paren = strchr(str, '(');
+    const char *r_paren = strchr(str, ')');
+
+    // Check if both parentheses are present and correctly placed
+    if (!l_paren || !r_paren || l_paren >= r_paren)
+    {
+        return false;
+    }
+
+    // Check if there's nothing after the closing parenthesis
+    if (*(r_paren + 1) != '\0')
+    {
+        return false;
+    }
+
+    // Extract the offset part for checking if it's a valid immediate
+    char offset_str[64];
+    int offset_len = l_paren - str;
+    if (offset_len >= sizeof(offset_str))
+    {
+        return false; // Offset string is too long
+    }
+    strncpy(offset_str, str, offset_len);
+    offset_str[offset_len] = '\0'; // Null-terminate the extracted offset string
+
+    // Extract the register name part for checking if it's valid
+    char reg_name[8];
+    const char *reg_start = l_paren + 1;
+    int reg_name_len = r_paren - reg_start;
+    if (reg_name_len >= sizeof(reg_name))
+    {
+        return false; // Register name is too long
+    }
+    strncpy(reg_name, reg_start, reg_name_len);
+    reg_name[reg_name_len] = '\0'; // Null-terminate the extracted register name
+
+    return isImmediate(offset_str) && isRegister(reg_name);
+}
 
 static TokenType determine_token_type(Token tok)
 {
@@ -87,6 +128,10 @@ static TokenType determine_token_type(Token tok)
     else if (isImmediate(tok.text))
     {
         return TOKEN_IMMEDIATE;
+    }
+    else if (isAddressing(tok.text))
+    {
+        return TOKEN_ADDRESSING;
     }
     else
     {
