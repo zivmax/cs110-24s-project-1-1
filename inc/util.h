@@ -7,6 +7,7 @@
 #define ASSEMBLER_ERROR -1
 #define ASSEMBLER_CORRECT 0
 
+// Constants
 const char *ABI[] = {
     "zero", "ra", "sp", "gp", "tp", "t0", "t1", "t2",
     "s0", "s1", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7",

@@ -16,6 +16,8 @@
  */
 static bool isInstruction(const char *str)
 {
+    if (str == NULL || *str == '\0') { return false; }
+
     for (size_t i = 0; i < sizeof(INST) / sizeof(INST[0]); i++)
     {
         if (strcmp(str, INST[i]) == 0)
@@ -35,6 +37,8 @@ static bool isInstruction(const char *str)
  */
 static bool isRegister(const char *str)
 {
+    if (str == NULL || *str == '\0') { return false; }
+
     // Check for numeric registers x0 - x31
     if (str[0] == 'x' && isdigit(str[1]))
     {
@@ -87,6 +91,8 @@ static bool isImmediate(const char *str)
  */
 static bool isAddressing(const char *str)
 {
+    if (str == NULL || *str == '\0') { return false; }
+
     const char *l_paren = strchr(str, '(');
     const char *r_paren = strchr(str, ')');
 
