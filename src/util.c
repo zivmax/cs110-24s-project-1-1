@@ -321,126 +321,69 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         }
     }
 
+    char expanded_inst[64];
+    Token *tokens = (Token *) calloc(4, sizeof(Token));
 
     switch (idx)
     {
         case BEQZ:
         {
-            strcpy(expanding_inst->value, "beq");
-
-            expanding_inst->right = expanding_inst->mid;
-            expanding_inst->mid = expanding_inst->left;
-
-            ASTNode *new_zero_reg = (ASTNode *) calloc(1, sizeof(ASTNode));
-            if (!new_zero_reg) { exit(EXIT_FAILURE); }
-            strcpy(new_zero_reg->value, "x0");
-            new_zero_reg->type = NODE_REGISTER;
-            expanding_inst->left = new_zero_reg;
-
+            sprintf(expanding_inst->value, "beq %s, x0, %s", expanding_inst->mid->value, expanding_inst->left->value);
+            tokenize(expanding_inst, tokens);
+            parse(tokens, expanding_inst);
             break;
         }
         case BNEZ:
         {
-            strcpy(expanding_inst->value, "bne");
-
-            expanding_inst->right = expanding_inst->mid;
-            expanding_inst->mid = expanding_inst->left;
-
-            ASTNode *new_zero_reg = (ASTNode *) calloc(1, sizeof(ASTNode));
-            if (!new_zero_reg) { exit(EXIT_FAILURE); }
-            strcpy(new_zero_reg->value, "x0");
-            new_zero_reg->type = NODE_REGISTER;
-            expanding_inst->left = new_zero_reg;
-
+            sprintf(expanding_inst->value, "bne %s, x0, %s", expanding_inst->mid->value, expanding_inst->left->value);
+            tokenize(expanding_inst, tokens);
+            parse(tokens, expanding_inst);
             break;
         }
         case J:
         {
-            strcpy(expanding_inst->value, "jal");
-
-            expanding_inst->mid = expanding_inst->left;
-
-            ASTNode *new_ra_reg = (ASTNode *) calloc(1, sizeof(ASTNode));
-            if (!new_ra_reg) { exit(EXIT_FAILURE); }
-            new_ra_reg->type = NODE_REGISTER;
-            strcpy(new_ra_reg->value, "x1");
-            expanding_inst->left = new_ra_reg;
-
+            sprintf(expanding_inst->value, "jal ra %s", expanding_inst->left->value);
+            tokenize(expanding_inst, tokens);
+            parse(tokens, expanding_inst);
             break;
         }
         case JR:
         {
-            strcpy(expanding_inst->value, "jalr");
-
-            expanding_inst->mid = expanding_inst->left;
-
-            ASTNode *new_ra_reg = (ASTNode *) calloc(1, sizeof(ASTNode));
-            if (!new_ra_reg) { exit(EXIT_FAILURE); }
-            strcpy(new_ra_reg->value, "x1");
-            new_ra_reg->type = NODE_REGISTER;
-            expanding_inst->left = new_ra_reg;
-
-            ASTNode *new_zero_imme = (ASTNode *) calloc(1, sizeof(ASTNode));
-            if (!new_zero_imme) { exit(EXIT_FAILURE); }
-            strcpy(new_zero_imme->value, "0");
-            new_zero_imme->type = NODE_IMMEDIATE;
-            expanding_inst->mid = new_zero_imme;
-
+            sprintf(expanding_inst->value, "jalr ra %s 0", expanding_inst->left->value);
+            tokenize(expanding_inst, tokens);
+            parse(tokens, expanding_inst);
             break;
         }
         case LI:
-        { // Fisrt determine if the immediate need to be split
+        {
             uint32_t imm = atoi(expanding_inst->mid->value);
             uint32_t upper_imm = imm >> 12;
             uint32_t lower_imm = imm & 0xFFF;
             if (upper_imm == 0)
             {
-                // No need to split
                 strcpy(expanding_inst->value, "addi");
                 expanding_inst->right = expanding_inst->mid;
                 expanding_inst->mid = expanding_inst->left;
             }
             else
             {
-                // Need to split
-                strcpy(expanding_inst->value, "lui");
-
-                ASTNode *new_mid = (ASTNode *) calloc(1, sizeof(ASTNode));
-                if (!new_mid) { exit(EXIT_FAILURE); }
-                sprintf(new_mid->value, "%d", upper_imm);
-                new_mid->type = NODE_REGISTER;
-                expanding_inst->mid = new_mid;
-
-
-                ASTNode *new_imme = (ASTNode *) calloc(1, sizeof(ASTNode));
-                if (!new_imme) { exit(EXIT_FAILURE); }
-                sprintf(new_imme->value, "%d", lower_imm);
-                new_imme->type = NODE_IMMEDIATE;
+                sprintf(expanding_inst->value, "lui %s, %d", expanding_inst->left->value, upper_imm);
+                tokenize(expanding_inst, tokens);
+                parse(tokens, expanding_inst);
 
                 ASTNode *new_inst = (ASTNode *) calloc(1, sizeof(ASTNode));
-                if (!new_inst) { exit(EXIT_FAILURE); }
-                strcpy(new_inst->value, "addi");
-                new_inst->type = NODE_INSTRUCTION;
-                new_inst->left = expanding_inst->left;
-                new_inst->mid = expanding_inst->left;
-                new_inst->right = new_imme;
-
+                sprintf(new_inst->value, "addi %s, %s, %d", expanding_inst->left->value, expanding_inst->left->value, lower_imm);
+                tokenize(new_inst, tokens);
+                parse(tokens, new_inst);
                 expanding_inst->relay = new_inst;
             }
             break;
         }
         case MV:
         {
-            strcpy(expanding_inst->value, "addi");
-
-            expanding_inst->right = expanding_inst->mid;
-
-            ASTNode *new_zero_imme = (ASTNode *) calloc(1, sizeof(ASTNode));
-            if (!new_zero_imme) { exit(EXIT_FAILURE); }
-            strcpy(new_zero_imme->value, "0");
-            new_zero_imme->type = NODE_IMMEDIATE;
-            expanding_inst->mid = new_zero_imme;
-
+            sprintf(expanding_inst->value, "addi %s, %s, 0", expanding_inst->left->value, expanding_inst->mid->value);
+            tokenize(expanding_inst, tokens);
+            parse(tokens, expanding_inst);
             break;
         }
         default:
