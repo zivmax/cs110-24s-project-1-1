@@ -109,7 +109,7 @@ static bool isAddressing(const char *str)
     }
 
     // Extract the offset part for checking if it's a valid immediate
-    char offset_str[64];
+    char offset_str[16];
     size_t offset_len = l_paren - str;
     if (offset_len >= sizeof(offset_str))
     {
@@ -177,11 +177,14 @@ int tokenize(char *line, Token *toks)
     Token tok_temp;
     while (tok_str != NULL)
     {
-        if (tok_count == 4) { return -1; } // Too many tokens
+        if (tok_count == 4) { return -1; } // Too many tokens.
 
         strncpy(tok_temp.text, tok_str, sizeof(tok_temp.text) - 1);
         tok_temp.text[sizeof(tok_temp.text) - 1] = '\0'; // Ensure null-termination
         tok_temp.type = determine_token_type(tok_temp);
+
+        if (tok_temp.type == TOKEN_UNKNOWN) { return -1; } // Unknown Token detected.
+
         toks[tok_count] = tok_temp;
 
         tok_count++;
