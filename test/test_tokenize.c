@@ -21,9 +21,9 @@ void print_token(const Token *token)
 void process_line(char *line)
 {
     Token *tokens = malloc(sizeof(Token) * 10); // Simplification: assume no more than 10 tokens per line
-    size_t tok_count = tokenize(line, tokens);
+    int tok_count = tokenize(line, tokens);
 
-    for (size_t i = 0; i < tok_count; ++i)
+    for (int i = 0; i < tok_count; ++i)
     {
         print_token(&tokens[i]);
     }
