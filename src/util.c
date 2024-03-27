@@ -194,12 +194,6 @@ int tokenize(char *line, Token *toks)
         tok_str = strtok(NULL, delim);
     }
 
-    if (!toks)
-    {
-        perror("Failed to resize tokens");
-        exit(EXIT_FAILURE);
-    }
-
     return tok_count;
 }
 
