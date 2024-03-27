@@ -16,16 +16,9 @@
  */
 static bool isInstruction(const char *str)
 {
-    // Example check for a very limited set of instructions
-    const char *instructions[] = {
-        "add", "mul", "sub", "sll", "mulh", "slt", "sltu", "xor", "div", "srl", "sra", "or", "rem", "and",
-        "lb", "lh", "lw", "lbu", "lhu", "addi", "slli", "slti", "sltiu", "xori", "srli", "srai", "ori",
-        "andi", "jalr", "ecall", "sb", "sh", "sw", "beq", "bne", "blt", "bge", "bltu", "bgeu", "auipc",
-        "lui", "jal", "beqz", "bnez", "j", "jr", "li", "mv"};
-
-    for (size_t i = 0; i < sizeof(instructions) / sizeof(instructions[0]); i++)
+    for (size_t i = 0; i < sizeof(INST) / sizeof(INST[0]); i++)
     {
-        if (strcmp(str, instructions[i]) == 0)
+        if (strcmp(str, INST[i]) == 0)
         {
             return true;
         }
@@ -52,16 +45,11 @@ static bool isRegister(const char *str)
     }
 
     // Check for ABI names
-    const char *ABI_names[] = {
-        "zero", "ra", "sp", "gp", "tp", "t0", "t1", "t2",
-        "s0", "s1", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7",
-        "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11",
-        "t3", "t4", "t5", "t6"};
-    int abi_names_count = sizeof(ABI_names) / sizeof(ABI_names[0]);
+    int abi_names_count = sizeof(ABI) / sizeof(ABI[0]);
 
     for (int i = 0; i < abi_names_count; ++i)
     {
-        if (strcmp(str, ABI_names[i]) == 0) { return true; }
+        if (strcmp(str, ABI[i]) == 0) { return true; }
     }
 
     return false;
