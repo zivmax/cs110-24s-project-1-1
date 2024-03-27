@@ -74,51 +74,59 @@ static bool isImmediate(const char *str)
 }
 
 
+static TokenType check_token_type(Token tok)
+{
+    if (isInstruction(tok.text))
+    {
+        return TOKEN_INSTRUCTION;
+    }
+    else if (isRegister(tok.text))
+    {
+        return TOKEN_REGISTER;
+    }
+    else if (isImmediate(tok.text))
+    {
+        return TOKEN_IMMEDIATE;
+    }
+    else
+    {
+        return TOKEN_UNKNOWN;
+    }
+}
+
+
 Token *tokenize(char *line)
 {
-    Token *tokens = malloc(sizeof(Token) * 10); // Simplification: assume no more than 10 tokens per line
-    if (!tokens)
+    Token *toks = malloc(sizeof(Token) * 10); // Simplification: assume no more than 10 tokens per line
+    if (!toks)
     {
         perror("Failed to allocate tokens");
         exit(EXIT_FAILURE);
     }
 
-    int tokenCount = 0;
-    char *tokenStr = strtok(line, " ,\n");
-    while (tokenStr != NULL && tokenCount < 10)
+    int tok_count = 0;
+    char *tok_str = strtok(line, " ,\n");
+    Token tok_temp;
+    while (tok_str != NULL && tok_count < 10)
     {
-        if (isInstruction(tokenStr))
-        {
-            tokens[tokenCount].type = TOKEN_INSTRUCTION;
-        }
-        else if (isRegister(tokenStr))
-        {
-            tokens[tokenCount].type = TOKEN_REGISTER;
-        }
-        else if (isImmediate(tokenStr))
-        {
-            tokens[tokenCount].type = TOKEN_IMMEDIATE;
-        }
-        else
-        {
-            tokens[tokenCount].type = TOKEN_UNKNOWN;
-        }
-        strncpy(tokens[tokenCount].text, tokenStr, sizeof(tokens[tokenCount].text) - 1);
-        tokens[tokenCount].text[sizeof(tokens[tokenCount].text) - 1] = '\0'; // Ensure null-termination
+        strncpy(tok_temp.text, tok_str, sizeof(tok_temp.text) - 1);
+        tok_temp.text[sizeof(tok_temp.text) - 1] = '\0'; // Ensure null-termination
+        tok_temp.type = check_token_type(tok_temp);
+        toks[tok_count] = tok_temp;
 
-        tokenCount++;
-        tokenStr = strtok(NULL, " ,\n");
+        tok_count++;
+        tok_str = strtok(NULL, " ,\n");
     }
 
     // Resize the tokens array to the actual number of tokens found
-    tokens = realloc(tokens, sizeof(Token) * tokenCount);
-    if (!tokens)
+    toks = realloc(toks, sizeof(Token) * tok_count);
+    if (!toks)
     {
         perror("Failed to resize tokens");
         exit(EXIT_FAILURE);
     }
 
-    return tokens;
+    return toks;
 }
 
 
