@@ -50,7 +50,10 @@ uint32_t encode_instruction(ASTNode *instruction_node);
 // Helper functions for encoding different types of instructions
 uint32_t encode_R(ASTNode *instruction_node);
 uint32_t encode_I(ASTNode *instruction_node);
-// Add more as needed...
+uint32_t encode_S(ASTNode *instruction_node);
+uint32_t encode_SB(ASTNode *instruction_node);
+uint32_t encode_U(ASTNode *instruction_node);
+uint32_t encode_UJ(ASTNode *instruction_node);
 
 void dump_code(FILE *file_, uint32_t code);
 
