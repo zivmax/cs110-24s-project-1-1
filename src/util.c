@@ -15,7 +15,7 @@ static bool isInstruction(const char *str)
         "andi", "jalr", "ecall", "sb", "sh", "sw", "beq", "bne", "blt", "bge", "bltu", "bgeu", "auipc",
         "lui", "jal", "beqz", "bnez", "j", "jr", "li", "mv"};
 
-    for (int i = 0; i < sizeof(instructions) / sizeof(instructions[0]); i++)
+    for (size_t i = 0; i < sizeof(instructions) / sizeof(instructions[0]); i++)
     {
         if (strcmp(str, instructions[i]) == 0)
         {
@@ -93,7 +93,7 @@ static bool isAddressing(const char *str)
 
     // Extract the offset part for checking if it's a valid immediate
     char offset_str[64];
-    int offset_len = l_paren - str;
+    size_t offset_len = l_paren - str;
     if (offset_len >= sizeof(offset_str))
     {
         return false; // Offset string is too long
@@ -104,7 +104,7 @@ static bool isAddressing(const char *str)
     // Extract the register name part for checking if it's valid
     char reg_name[8];
     const char *reg_start = l_paren + 1;
-    int reg_name_len = r_paren - reg_start;
+    size_t reg_name_len = r_paren - reg_start;
     if (reg_name_len >= sizeof(reg_name))
     {
         return false; // Register name is too long
