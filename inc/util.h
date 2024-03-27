@@ -24,7 +24,7 @@ typedef struct
 } Token;
 
 // Function to tokenize a single line of input
-Token *tokenize(char *line);
+size_t tokenize(char *line, Token * toks);
 
 // AST Node types
 typedef enum {
@@ -56,6 +56,7 @@ uint32_t encode_S(ASTNode *instruction_node);
 uint32_t encode_SB(ASTNode *instruction_node);
 uint32_t encode_U(ASTNode *instruction_node);
 uint32_t encode_UJ(ASTNode *instruction_node);
+uint32_t encode_PSEUDO(ASTNode *instruction_node);
 
 void dump_code(FILE *file_, uint32_t code);
 

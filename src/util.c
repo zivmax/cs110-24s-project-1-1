@@ -140,9 +140,8 @@ static TokenType determine_token_type(Token tok)
 }
 
 
-Token *tokenize(char *line)
+size_t tokenize(char *line, Token * toks)
 {
-    Token *toks = malloc(sizeof(Token) * 10); // Simplification: assume no more than 10 tokens per line
     if (!toks)
     {
         perror("Failed to allocate tokens");
@@ -171,7 +170,7 @@ Token *tokenize(char *line)
         exit(EXIT_FAILURE);
     }
 
-    return toks;
+    return tok_count;
 }
 
 
