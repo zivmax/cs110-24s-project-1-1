@@ -8,6 +8,12 @@
 // Begin Tokenization Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+/**
+ * Checks if a given string is a valid instruction.
+ *
+ * @param str The string to check.
+ * @return true if the string is a valid instruction, false otherwise.
+ */
 static bool isInstruction(const char *str)
 {
     // Example check for a very limited set of instructions
@@ -28,6 +34,12 @@ static bool isInstruction(const char *str)
     return false;
 }
 
+/**
+ * Checks if a given string represents a valid register.
+ * 
+ * @param str The string to check.
+ * @return True if the string represents a valid register, false otherwise.
+ */
 static bool isRegister(const char *str)
 {
     // Check for numeric registers x0 - x31
@@ -55,6 +67,12 @@ static bool isRegister(const char *str)
     return false;
 }
 
+/**
+ * Checks if a given string represents an immediate value.
+ *
+ * @param str The string to check.
+ * @return true if the string represents an immediate value, false otherwise.
+ */
 static bool isImmediate(const char *str)
 {
     if (str == NULL || *str == '\0') { return false; }
@@ -73,6 +91,16 @@ static bool isImmediate(const char *str)
     return true;
 }
 
+/**
+ * Checks if the given string represents an addressing mode.
+ *
+ * @param str The string to be checked.
+ * @return Returns true if the string represents a valid addressing mode, false otherwise.
+ */
+static bool isAddressing(const char *str)
+{
+    // Function implementation...
+}
 static bool isAddressing(const char *str)
 {
     const char *l_paren = strchr(str, '(');
@@ -101,7 +129,7 @@ static bool isAddressing(const char *str)
     offset_str[offset_len] = '\0'; // Null-terminate the extracted offset string
 
     // Extract the register name part for checking if it's valid
-    char reg_name[8];
+    char reg_name[5];
     const char *reg_start = l_paren + 1;
     size_t reg_name_len = r_paren - reg_start;
     if (reg_name_len >= sizeof(reg_name))
@@ -114,6 +142,12 @@ static bool isAddressing(const char *str)
     return isImmediate(offset_str) && isRegister(reg_name);
 }
 
+/**
+ * Determines the token type based on the given token.
+ *
+ * @param tok The token to determine the type for.
+ * @return The TokenType of the given token.
+ */
 static TokenType determine_token_type(Token tok)
 {
     if (isInstruction(tok.text))
@@ -139,7 +173,7 @@ static TokenType determine_token_type(Token tok)
 }
 
 
-size_t tokenize(char *line, Token *toks)
+int tokenize(char *line, Token *toks)
 {
     if (!toks)
     {
@@ -148,17 +182,26 @@ size_t tokenize(char *line, Token *toks)
     }
 
     int tok_count = 0;
-    char *tok_str = strtok(line, " ,\n");
+    char delim[] = " ,\n";
+    char *tok_str = strtok(line, delim);
     Token tok_temp;
-    while (tok_str != NULL && tok_count < 10)
+    while (tok_str != NULL)
     {
+        if (tok_count == 4)
+        {
+            return -1; // Too many tokens
+        }
+        else
+        {
+            tok_count++;
+        }
+
         strncpy(tok_temp.text, tok_str, sizeof(tok_temp.text) - 1);
         tok_temp.text[sizeof(tok_temp.text) - 1] = '\0'; // Ensure null-termination
         tok_temp.type = determine_token_type(tok_temp);
         toks[tok_count] = tok_temp;
 
-        tok_count++;
-        tok_str = strtok(NULL, " ,\n");
+        tok_str = strtok(NULL, delim);
     }
 
     // Resize the tokens array to the actual number of tokens found

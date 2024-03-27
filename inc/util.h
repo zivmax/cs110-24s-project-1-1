@@ -23,8 +23,18 @@ typedef struct
         char text[64]; // Assuming no token is longer than 63 characters
 } Token;
 
-// Function to tokenize a single line of input
-size_t tokenize(char *line, Token * toks);
+
+/**
+ * Tokenizes a given line of text.
+ *
+ * This function takes a line of text as input and tokenizes it into individual tokens.
+ * The tokens are stored in the provided `toks` array.
+ *
+ * @param line The line of text to be tokenized.
+ * @param toks An array of `Token` structures to store the tokens.
+ * @return The number of tokens found in the line.
+ */
+int tokenize(char *line, Token *toks);
 
 // AST Node types
 typedef enum {
