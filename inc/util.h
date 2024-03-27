@@ -8,28 +8,28 @@
 #define ASSEMBLER_CORRECT 0
 
 // Constants
-const char *ABI[] = {
+static const char *ABI[] = {
     "zero", "ra", "sp", "gp", "tp", "t0", "t1", "t2",
     "s0", "s1", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7",
     "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11",
     "t3", "t4", "t5", "t6"};
 
-const char *INST[] = {
+static const char *INST[] = {
     "add", "mul", "sub", "sll", "mulh", "slt", "sltu", "xor", "div", "srl", "sra", "or", "rem", "and",
     "lb", "lh", "lw", "lbu", "lhu", "addi", "slli", "slti", "sltiu", "xori", "srli", "srai", "ori",
     "andi", "jalr", "ecall", "sb", "sh", "sw", "beq", "bne", "blt", "bge", "bltu", "bgeu", "auipc",
     "lui", "jal", "beqz", "bnez", "j", "jr", "li", "mv"};
 
-const char *PSEUDO[] = {
+static const char *PSEUDO_INST[] = {
     "beqz", "bnez", "j", "jr", "li", "mv"};
 
 // Token types
 typedef enum {
+    TOKEN_UNKNOWN,
     TOKEN_INSTRUCTION,
     TOKEN_REGISTER,
     TOKEN_IMMEDIATE,
-    TOKEN_ADDRESSING,
-    TOKEN_UNKNOWN
+    TOKEN_ADDRESSING
 } TokenType;
 
 // Token structure
@@ -57,6 +57,7 @@ typedef enum {
     NODE_INSTRUCTION,
     NODE_REGISTER,
     NODE_IMMEDIATE,
+    NODE_ADDRESSING
 } NodeType;
 
 // AST Node
@@ -64,21 +65,22 @@ typedef struct ASTNode
 {
         NodeType type;
         char value[16];
-        struct ASTNode *l_source; // For binary operations, though not used here
-        struct ASTNode *r_source; // Not used in this simplified version
-        struct ASTNode *dest;
+        struct ASTNode *left;
+        struct ASTNode *mid;
+        struct ASTNode *right;
+        struct ASTNode *relay; // For pseudo instructions
 } ASTNode;
 
+void freeAST(ASTNode *node);
 
-typedef ASTNode *ASTTree;
 typedef uint32_t machineCode;
 typedef machineCode *machineCodes;
 
 // Function to parse tokens and construct the AST
-int parse(Token *tokens, ASTTree ast);
+int parse(Token *tokens, ASTNode *ast_root);
 
 // Function to encode an AST into machine codes
-machineCodes encode_AST(ASTTree ast);
+machineCodes encode_AST(ASTNode *ast_root);
 
 // Function to encode an instruction node into machine code
 machineCode encode_base(ASTNode *instruction_node);

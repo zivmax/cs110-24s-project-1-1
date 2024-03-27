@@ -200,9 +200,307 @@ int tokenize(char *line, Token *toks)
 
 // Begin Parsing Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-ASTNode *parse(Token *tokens)
+
+#define BEQZ 0
+#define BNEZ 1
+#define J 2
+#define JR 3
+#define LI 4
+#define MV 5
+
+static void parseRegister(Token *reg_tok, ASTNode *reg_node)
 {
-    
+    if (*(reg_tok->text) == '\0') { return; }
+    if (reg_tok->type != TOKEN_REGISTER) { return; }
+
+    reg_node->left = NULL;
+    reg_node->mid = NULL;
+    reg_node->right = NULL;
+
+    if (reg_tok->text[0] == 'x' && isdigit(reg_tok->text[1]))
+    {
+        int reg_num = atoi(reg_tok->text + 1);
+        if (reg_num >= 0 && reg_num <= 31)
+        {
+            sprintf(reg_node->value, "%d", reg_num);
+        }
+    }
+
+    // Conversion for ABI names
+    int abi_names_count = sizeof(ABI) / sizeof(ABI[0]);
+
+    for (int i = 0; i < abi_names_count; ++i)
+    {
+        if (strcmp(reg_tok->text, ABI[i]) == 0)
+        {
+            sprintf(reg_node->value, "%d", i);
+            return;
+        }
+    }
+}
+
+static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
+{
+    if (*(addr_tok->text) == '\0') { return; }
+    if (addr_tok->type != TOKEN_ADDRESSING) { return; }
+
+    addr_node->left = NULL;
+    addr_node->type = NODE_ADDRESSING;
+
+    // Extract the offset and the reg, put them into the node l_s and r_s
+    addr_node->right = (ASTNode *) calloc(1, sizeof(ASTNode));
+    addr_node->mid = (ASTNode *) calloc(1, sizeof(ASTNode));
+    if (!addr_node->right || !addr_node->mid)
+    {
+        perror("Memory allocation failed in `parseAddressing`\n");
+        exit(EXIT_FAILURE);
+    }
+    addr_node->mid->type = NODE_IMMEDIATE;
+    addr_node->right->type = NODE_REGISTER;
+
+    const char *l_paren = strchr(addr_tok->text, '(');
+    const char *r_paren = strchr(addr_tok->text, ')');
+    strcpy(addr_node->mid->value, addr_tok->text);
+    strcpy(addr_node->right->value, l_paren + 1);
+}
+
+static void parseImmediate(Token *imm_tok, ASTNode *imm_node)
+{
+    if (*(imm_tok->text) == '\0') { return; }
+    if (imm_tok->type != TOKEN_IMMEDIATE) { return; }
+
+    imm_node->left = NULL;
+    imm_node->mid = NULL;
+    imm_node->right = NULL;
+    imm_node->type = NODE_IMMEDIATE;
+    strcpy(imm_node->value, imm_tok->text);
+}
+
+static void parseToken(Token *tok, ASTNode *node)
+{
+    if (tok->type == TOKEN_REGISTER)
+    {
+        parseRegister(tok, node);
+    }
+    else if (tok->type == TOKEN_IMMEDIATE)
+    {
+        parseImmediate(tok, node);
+    }
+    else if (tok->type == TOKEN_ADDRESSING)
+    {
+        parseAddressing(tok, node);
+    }
+}
+
+static bool isPseudoInstruction(const char *inst)
+{
+    if (inst == NULL || *inst == '\0') { return false; }
+
+    for (size_t i = 0; i < sizeof(PSEUDO_INST) / sizeof(PSEUDO_INST[0]); i++)
+    {
+        if (strcmp(inst, PSEUDO_INST[i]) == 0)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static void expandPseudoInstruction(ASTNode *expanding_inst)
+{
+    if (expanding_inst == NULL) { return; }
+    if (expanding_inst->type != NODE_INSTRUCTION) { return; }
+
+    size_t idx;
+    for (idx = 0; idx < sizeof(PSEUDO_INST) / sizeof(PSEUDO_INST[0]); idx++)
+    {
+        if (strcmp(expanding_inst->value, PSEUDO_INST[idx]) == 0)
+        {
+            break;
+        }
+    }
+
+
+    switch (idx)
+    {
+        case BEQZ:
+        {
+            strcpy(expanding_inst->value, "beq");
+
+            expanding_inst->right = expanding_inst->mid;
+            expanding_inst->mid = expanding_inst->left;
+
+            ASTNode *new_zero_reg = (ASTNode *) calloc(1, sizeof(ASTNode));
+            if (!new_zero_reg) { exit(EXIT_FAILURE); }
+            strcpy(new_zero_reg->value, "x0");
+            new_zero_reg->type = NODE_REGISTER;
+            expanding_inst->left = new_zero_reg;
+
+            break;
+        }
+        case BNEZ:
+        {
+            strcpy(expanding_inst->value, "bne");
+
+            expanding_inst->right = expanding_inst->mid;
+            expanding_inst->mid = expanding_inst->left;
+
+            ASTNode *new_zero_reg = (ASTNode *) calloc(1, sizeof(ASTNode));
+            if (!new_zero_reg) { exit(EXIT_FAILURE); }
+            strcpy(new_zero_reg->value, "x0");
+            new_zero_reg->type = NODE_REGISTER;
+            expanding_inst->left = new_zero_reg;
+
+            break;
+        }
+        case J:
+        {
+            strcpy(expanding_inst->value, "jal");
+
+            expanding_inst->mid = expanding_inst->left;
+
+            ASTNode *new_ra_reg = (ASTNode *) calloc(1, sizeof(ASTNode));
+            if (!new_ra_reg) { exit(EXIT_FAILURE); }
+            new_ra_reg->type = NODE_REGISTER;
+            strcpy(new_ra_reg->value, "x1");
+            expanding_inst->left = new_ra_reg;
+
+            break;
+        }
+        case JR:
+        {
+            strcpy(expanding_inst->value, "jalr");
+
+            expanding_inst->mid = expanding_inst->left;
+
+            ASTNode *new_ra_reg = (ASTNode *) calloc(1, sizeof(ASTNode));
+            if (!new_ra_reg) { exit(EXIT_FAILURE); }
+            strcpy(new_ra_reg->value, "x1");
+            new_ra_reg->type = NODE_REGISTER;
+            expanding_inst->left = new_ra_reg;
+
+            ASTNode *new_zero_imme = (ASTNode *) calloc(1, sizeof(ASTNode));
+            if (!new_zero_imme) { exit(EXIT_FAILURE); }
+            strcpy(new_zero_imme->value, "0");
+            new_zero_imme->type = NODE_IMMEDIATE;
+            expanding_inst->mid = new_zero_imme;
+
+            break;
+        }
+        case LI:
+        { // Fisrt determine if the immediate need to be split
+            uint32_t imm = atoi(expanding_inst->mid->value);
+            uint32_t upper_imm = imm >> 12;
+            uint32_t lower_imm = imm & 0xFFF;
+            if (upper_imm == 0)
+            {
+                // No need to split
+                strcpy(expanding_inst->value, "addi");
+                expanding_inst->right = expanding_inst->mid;
+                expanding_inst->mid = expanding_inst->left;
+            }
+            else
+            {
+                // Need to split
+                strcpy(expanding_inst->value, "lui");
+
+                ASTNode *new_mid = (ASTNode *) calloc(1, sizeof(ASTNode));
+                if (!new_mid) { exit(EXIT_FAILURE); }
+                sprintf(new_mid->value, "%d", upper_imm);
+                new_mid->type = NODE_REGISTER;
+                expanding_inst->mid = new_mid;
+
+
+                ASTNode *new_imme = (ASTNode *) calloc(1, sizeof(ASTNode));
+                if (!new_imme) { exit(EXIT_FAILURE); }
+                sprintf(new_imme->value, "%d", lower_imm);
+                new_imme->type = NODE_IMMEDIATE;
+
+                ASTNode *new_inst = (ASTNode *) calloc(1, sizeof(ASTNode));
+                if (!new_inst) { exit(EXIT_FAILURE); }
+                strcpy(new_inst->value, "addi");
+                new_inst->type = NODE_INSTRUCTION;
+                new_inst->left = expanding_inst->left;
+                new_inst->mid = expanding_inst->left;
+                new_inst->right = new_imme;
+
+                expanding_inst->relay = new_inst;
+            }
+            break;
+        }
+        case MV:
+        {
+            strcpy(expanding_inst->value, "addi");
+
+            expanding_inst->right = expanding_inst->mid;
+
+            ASTNode *new_zero_imme = (ASTNode *) calloc(1, sizeof(ASTNode));
+            if (!new_zero_imme) { exit(EXIT_FAILURE); }
+            strcpy(new_zero_imme->value, "0");
+            new_zero_imme->type = NODE_IMMEDIATE;
+            expanding_inst->mid = new_zero_imme;
+
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+static bool syntax_check(Token *tokens)
+{
+    return (bool) tokens;
+}
+
+int parse(Token *tokens, ASTNode *ast_root)
+{
+    // Check the size of tokens
+    tokens = (Token *) realloc(tokens, sizeof(Token) * 4);
+    if (!tokens)
+    {
+        perror("Tokens size check failed in `parse`\n");
+        exit(EXIT_FAILURE);
+    }
+
+    if (syntax_check(tokens) == false) { return -1; }
+
+    // Copy the instruction into the root node value
+    strncpy(ast_root->value, tokens[0].text, sizeof(ast_root->value) - 1);
+
+    // Pointing to the first node inside the struct
+    ASTNode **tricky_ptr = ast_root + sizeof(NodeType) + sizeof(char) * 16;
+
+    // Parse the rest of the tokens into AST Nodes
+    for (size_t i = 1; i < 4 && tokens[i].type != TOKEN_UNKNOWN; i++)
+    {
+        *tricky_ptr = (ASTNode *) calloc(1, sizeof(ASTNode));
+        parseToken(&tokens[i], *tricky_ptr);
+        tricky_ptr += sizeof(ASTNode);
+    }
+
+    if (isPseudoInstruction(tokens[0].text))
+    {
+        expandPseudoInstruction(ast_root);
+    }
+
+    return 0;
+}
+
+void freeAST(ASTNode **node)
+{
+    if (node == NULL)
+        return;
+
+    // Recursively free the child nodes
+    freeAST(&(*node)->left);
+    freeAST(&(*node)->mid);
+    freeAST(&(*node)->right);
+    freeAST(&(*node)->relay);
+
+    // Free the current node
+    free(*node);
+    node = NULL;
 }
 
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
