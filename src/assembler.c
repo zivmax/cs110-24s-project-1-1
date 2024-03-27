@@ -8,7 +8,7 @@ int assembler(FILE *input_file, FILE *output_file)
     while (fgets(line, sizeof(line), input_file))
     {
         // Process each line
-        Token *tokens = (Token *) malloc(sizeof(Token) * 4);
+        Token *tokens = (Token *) calloc(sizeof(Token), 4);
         ASTTree ast = (ASTTree) malloc(sizeof(ASTNode) * 4);
 
         if (tokenize(line, tokens) != -1 && parse(tokens, ast) != -1)

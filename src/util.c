@@ -194,8 +194,6 @@ int tokenize(char *line, Token *toks)
         tok_str = strtok(NULL, delim);
     }
 
-    // Resize the tokens array to the actual number of tokens found
-    toks = (Token *) realloc(toks, sizeof(Token) * tok_count);
     if (!toks)
     {
         perror("Failed to resize tokens");
