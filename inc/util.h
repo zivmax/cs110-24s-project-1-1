@@ -20,7 +20,7 @@ typedef enum {
 typedef struct
 {
         TokenType type;
-        char text[64]; // Assuming no token is longer than 63 characters
+        char text[16]; // Assuming no token is longer than 63 characters
 } Token;
 
 
@@ -48,25 +48,34 @@ typedef enum {
 typedef struct ASTNode
 {
         NodeType type;
-        char value[64];
-        struct ASTNode *left;  // For binary operations, though not used here
-        struct ASTNode *right; // Not used in this simplified version
+        char value[16];
+        struct ASTNode *l_source;  // For binary operations, though not used here
+        struct ASTNode *r_source; // Not used in this simplified version
+        struct ASTNode *dest;
 } ASTNode;
 
+
+typedef ASTNode *ASTTree;
+typedef uint32_t machineCode;
+typedef machineCode *machineCodes;
+
 // Function to parse tokens and construct the AST
-ASTNode *parse(Token *tokens);
+int parse(Token *tokens, ASTTree ast);
+
+// Function to encode an AST into machine codes
+machineCodes encode_AST(ASTTree ast);
 
 // Function to encode an instruction node into machine code
-uint32_t encode_instruction(ASTNode *instruction_node);
+machineCode encode_base(ASTNode *instruction_node);
+machineCodes encode_pseudo(ASTNode *instruction_node);
 
 // Helper functions for encoding different types of instructions
-uint32_t encode_R(ASTNode *instruction_node);
-uint32_t encode_I(ASTNode *instruction_node);
-uint32_t encode_S(ASTNode *instruction_node);
-uint32_t encode_SB(ASTNode *instruction_node);
-uint32_t encode_U(ASTNode *instruction_node);
-uint32_t encode_UJ(ASTNode *instruction_node);
-uint32_t encode_PSEUDO(ASTNode *instruction_node);
+machineCode encode_R(ASTNode *instruction_node);
+machineCode encode_I(ASTNode *instruction_node);
+machineCode encode_S(ASTNode *instruction_node);
+machineCode encode_SB(ASTNode *instruction_node);
+machineCode encode_U(ASTNode *instruction_node);
+machineCode encode_UJ(ASTNode *instruction_node);
 
 void dump_code(FILE *file_, uint32_t code);
 

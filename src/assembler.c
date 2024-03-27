@@ -8,11 +8,18 @@ int assembler(FILE *input_file, FILE *output_file)
     while (fgets(line, sizeof(line), input_file))
     {
         // Process each line
-        Token *tokens = malloc(sizeof(Token) * 10); // Simplification: assume no more than 10 tokens per line
-        tokenize(line, tokens);
-        ASTNode *ast = parse(tokens);
-        uint32_t machine_code = encode_instruction(ast);
-        dump_code(output_file, machine_code);
+        Token *tokens = malloc(sizeof(Token) * 4);
+        ASTTree ast = malloc(sizeof(ASTNode) * 4);
+
+        if (tokenize(line, tokens) != -1 && parse(tokens, ast) != -1)
+        {
+            machineCodes machine_codes = encode_AST(ast);
+            dump_code(output_file, machine_codes);
+        }
+        else
+        {
+            dump_error_information(output_file);
+        }
 
         // Cleanup
         free(tokens);
