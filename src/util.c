@@ -36,7 +36,7 @@ static bool isInstruction(const char *str)
 
 /**
  * Checks if a given string represents a valid register.
- * 
+ *
  * @param str The string to check.
  * @return True if the string represents a valid register, false otherwise.
  */
@@ -183,25 +183,19 @@ int tokenize(char *line, Token *toks)
     Token tok_temp;
     while (tok_str != NULL)
     {
-        if (tok_count == 4)
-        {
-            return -1; // Too many tokens
-        }
-        else
-        {
-            tok_count++;
-        }
+        if (tok_count == 4) { return -1; } // Too many tokens
 
         strncpy(tok_temp.text, tok_str, sizeof(tok_temp.text) - 1);
         tok_temp.text[sizeof(tok_temp.text) - 1] = '\0'; // Ensure null-termination
         tok_temp.type = determine_token_type(tok_temp);
         toks[tok_count] = tok_temp;
 
+        tok_count++;
         tok_str = strtok(NULL, delim);
     }
 
     // Resize the tokens array to the actual number of tokens found
-    toks = realloc(toks, sizeof(Token) * tok_count);
+    toks = (Token *) realloc(toks, sizeof(Token) * tok_count);
     if (!toks)
     {
         perror("Failed to resize tokens");
