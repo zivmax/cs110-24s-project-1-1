@@ -95,12 +95,8 @@ static bool isImmediate(const char *str)
  * Checks if the given string represents an addressing mode.
  *
  * @param str The string to be checked.
- * @return Returns true if the string represents a valid addressing mode, false otherwise.
+ * @return Returns true if the string represents a valid offset addressing, false otherwise.
  */
-static bool isAddressing(const char *str)
-{
-    // Function implementation...
-}
 static bool isAddressing(const char *str)
 {
     const char *l_paren = strchr(str, '(');
