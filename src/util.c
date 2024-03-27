@@ -74,7 +74,7 @@ static bool isImmediate(const char *str)
 }
 
 
-static TokenType check_token_type(Token tok)
+static TokenType determine_token_type(Token tok)
 {
     if (isInstruction(tok.text))
     {
@@ -111,7 +111,7 @@ Token *tokenize(char *line)
     {
         strncpy(tok_temp.text, tok_str, sizeof(tok_temp.text) - 1);
         tok_temp.text[sizeof(tok_temp.text) - 1] = '\0'; // Ensure null-termination
-        tok_temp.type = check_token_type(tok_temp);
+        tok_temp.type = determine_token_type(tok_temp);
         toks[tok_count] = tok_temp;
 
         tok_count++;
