@@ -6,27 +6,28 @@
 void print_token(const Token *token)
 {
     const char *type_strings[] = {
-        "INSTRUCTION", "REGISTER", "IMMEDIATE", "ADDRESSING", "UNKNOWN"};
+        "INS", "REG", "IMME", "ADDR", "UNKNOWN"};
 
     if (token->type < 0 || token->type > TOKEN_UNKNOWN)
     {
-        printf("Invalid token type\n");
+        printf("Invalid token type\t");
         return;
     }
 
-    printf("Type: %s, Text: %s\n", type_strings[token->type], token->text);
+    printf("|Type: %s, Text: %s\t|\t", type_strings[token->type], token->text);
 }
 
 // Function to tokenize and print all tokens for a single line
 void process_line(char *line)
 {
-    Token *tokens = tokenize(line);
+    Token *tokens = malloc(sizeof(Token) * 10); // Simplification: assume no more than 10 tokens per line
+    size_t tok_count = tokenize(line, tokens);
 
-    for (int i = 0; tokens[i].type != TOKEN_UNKNOWN; ++i)
+    for (size_t i = 0; i < tok_count; ++i)
     {
         print_token(&tokens[i]);
     }
-
+    printf("\n");
     free(tokens); // Assuming tokenize dynamically allocates the tokens array
 }
 
