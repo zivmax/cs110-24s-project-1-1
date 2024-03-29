@@ -352,7 +352,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     size_t pseudo_amount = sizeof(PSEUDO_INST) / sizeof(PSEUDO_INST[0]);
     for (count = 0; count < pseudo_amount; ++count)
     {
-        if (strcmp(expanding_inst->value, PSEUDO_INST[total_inst_amount - count - 1]) == 0)
+        if (strcmp(expanding_inst->value, INST[total_inst_amount - count - 1]) == 0)
         {
             break;
         }
@@ -361,7 +361,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     char expanded_inst[64];
     Token *tokens = (Token *) calloc(4, sizeof(Token));
 
-    switch (total_inst_amount - count)
+    switch (total_inst_amount - count - 1)
     {
         case BEQZ:
         {
@@ -398,9 +398,9 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
             uint32_t lower_imm = imm & 0xFFF;
             if (upper_imm == 0)
             {
-                strcpy(expanded_inst, "addi");
-                expanding_inst->thi = expanding_inst->sec;
-                expanding_inst->sec = expanding_inst->fir;
+                sprintf(expanded_inst, "addi %s, %s, %d", expanding_inst->fir->value, expanding_inst->fir->value, lower_imm);
+                tokenize(expanded_inst, tokens);
+                parse(tokens, expanding_inst);
             }
             else
             {
@@ -434,21 +434,18 @@ int parse(Token *tokens, ASTNode *inst_ast)
     // Copy the instruction into the root node value
     parseInstruction(&tokens[0], inst_ast);
 
+    // Pointing to the first node inside the struct
+    ASTNode **tricky_ptr = &(inst_ast->fir);
+
+    // Parse the rest of the tokens into AST Nodes
+    for (size_t i = 1; i < 4 && tokens[i].type != TOKEN_UNKNOWN; ++i)
+    {
+        tricky_ptr[i - 1] = (ASTNode *) calloc(1, sizeof(ASTNode));
+        parseToken(&tokens[i], tricky_ptr[i - 1]);
+    }
     if (inst_ast->type == NODE_INSTRUCTION_PSEUDO)
     {
         expandPseudoInstruction(inst_ast);
-    }
-    else
-    {
-        // Pointing to the first node inside the struct
-        ASTNode **tricky_ptr = &(inst_ast->fir);
-
-        // Parse the rest of the tokens into AST Nodes
-        for (size_t i = 1; i < 4 && tokens[i].type != TOKEN_UNKNOWN; ++i)
-        {
-            tricky_ptr[i - 1] = (ASTNode *) calloc(1, sizeof(ASTNode));
-            parseToken(&tokens[i], tricky_ptr[i - 1]);
-        }
     }
 
     return 0;
@@ -467,7 +464,7 @@ void freeAST(ASTNode **node)
 
     // Free the current node
     free(*node);
-    node = NULL;
+    *node = NULL;
 }
 
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
