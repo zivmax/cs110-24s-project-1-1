@@ -411,16 +411,21 @@ int parse(Token *tokens, ASTNode *ast_root)
     // Copy the instruction into the root node value
     strncpy(ast_root->value, tokens[0].text, sizeof(ast_root->value) - 1);
 
-    // Pointing to the first node inside the struct
-    ASTNode **tricky_ptr = &(ast_root->left);
-
-    // Parse the rest of the tokens into AST Nodes
-    for (size_t i = 1; i < 4 && tokens[i].type != TOKEN_UNKNOWN; i++)
+    if (isPseudoInstruction(tokens[0].text))
     {
-        *tricky_ptr = (ASTNode *) calloc(1, sizeof(ASTNode));
-        parseToken(&tokens[i], *tricky_ptr);
-        tricky_ptr += sizeof(ASTNode);
+        expandPseudoInstruction(ast_root);
     }
+    else
+    {
+        // Pointing to the first node inside the struct
+        ASTNode **tricky_ptr = &(ast_root->fir);
+
+        // Parse the rest of the tokens into AST Nodes
+        for (size_t i = 1; i < 4 && tokens[i].type != TOKEN_UNKNOWN; ++i)
+        {
+            *tricky_ptr = (ASTNode *) calloc(1, sizeof(ASTNode));
+            parseToken(&tokens[i], tricky_ptr[i - 1]);
+        }
 
     if (isPseudoInstruction(tokens[0].text))
     {
