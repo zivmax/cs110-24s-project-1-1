@@ -289,22 +289,19 @@ static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
     if (addr_tok->type != TOKEN_ADDRESSING) { return; }
 
     addr_node->type = NODE_ADDRESSING;
-    addr_node->fir = NULL;
+    addr_node->thi = NULL;
 
     // Extract the offset and the reg, put them into the node sec and thi
+    addr_node->fir = (ASTNode *) calloc(1, sizeof(ASTNode));
     addr_node->sec = (ASTNode *) calloc(1, sizeof(ASTNode));
-    addr_node->thi = (ASTNode *) calloc(1, sizeof(ASTNode));
-    if (!addr_node->thi || !addr_node->sec)
-    {
-        perror("Memory allocation failed in `parseAddressing`\n");
-        exit(EXIT_FAILURE);
-    }
-    addr_node->sec->type = NODE_IMMEDIATE;
-    addr_node->thi->type = NODE_REGISTER;
 
-    const char *l_paren = strchr(addr_tok->text, '(');
-    strcpy(addr_node->sec->value, addr_tok->text);
-    strcpy(addr_node->thi->value, l_paren + 1);
+    addr_node->fir->type = NODE_IMMEDIATE;
+    addr_node->sec->type = NODE_REGISTER;
+
+    const char *imme = strtok(addr_tok->text, "()");
+    const char *reg = strtok(NULL, "()");
+    strcpy(addr_node->fir->value, imme);
+    strcpy(addr_node->sec->value, reg);
 }
 
 static void parseImmediate(Token *imm_tok, ASTNode *imm_node)
