@@ -103,6 +103,7 @@ int tokenize(char *line, Token *toks);
 
 // AST Node types
 typedef enum {
+    NODE_UNKNOWN,
     NODE_INSTRUCTION_R,
     NODE_INSTRUCTION_I,
     NODE_INSTRUCTION_S,
