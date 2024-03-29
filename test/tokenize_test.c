@@ -36,9 +36,15 @@ void process_line(char *line)
     free(tokens);
 }
 
-int main()
+int main(int argc, char *argv[])
 {
-    FILE *file = fopen("test/test.S", "r");
+    if (argc != 2)
+    {
+        fprintf(stderr, "Usage: %s <file_path>\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+
+    FILE *file = fopen(argv[1], "r");
     if (!file)
     {
         perror("Failed to open file");
