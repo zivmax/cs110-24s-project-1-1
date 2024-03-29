@@ -38,40 +38,40 @@ void print_node_type(NodeType type)
     switch (type)
     {
         case NODE_INSTRUCTION_R:
-            printf("NODE_INSTRUCTION_R");
+            printf("INST_R");
             break;
         case NODE_INSTRUCTION_I:
-            printf("NODE_INSTRUCTION_I");
+            printf("INST_I");
             break;
         case NODE_INSTRUCTION_S:
-            printf("NODE_INSTRUCTION_S");
+            printf("INST_S");
             break;
         case NODE_INSTRUCTION_SB:
-            printf("NODE_INSTRUCTION_SB");
+            printf("INST_SB");
             break;
         case NODE_INSTRUCTION_U:
-            printf("NODE_INSTRUCTION_U");
+            printf("INST_U");
             break;
         case NODE_INSTRUCTION_UJ:
-            printf("NODE_INSTRUCTION_UJ");
+            printf("INST_UJ");
             break;
         case NODE_INSTRUCTION_PSEUDO:
-            printf("NODE_INSTRUCTION_PSEUDO");
+            printf("INST_PSEUDO");
             break;
         case NODE_INSTRUCTION:
-            printf("NODE_INSTRUCTION");
+            printf("INST");
             break;
         case NODE_REGISTER:
-            printf("NODE_REGISTER");
+            printf("REG");
             break;
         case NODE_IMMEDIATE:
-            printf("NODE_IMMEDIATE");
+            printf("IMME");
             break;
         case NODE_ADDRESSING:
-            printf("NODE_ADDRESSING");
+            printf("ADDR");
             break;
         default:
-            printf("UNKNOWN_TYPE");
+            printf("UNKNOWN");
             break;
     }
 }
