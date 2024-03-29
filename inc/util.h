@@ -65,9 +65,9 @@ typedef struct ASTNode
 {
         NodeType type;
         char value[16];
-        struct ASTNode *left;
-        struct ASTNode *mid;
-        struct ASTNode *right;
+        struct ASTNode *fir;   // Destination register or Destination address offset
+        struct ASTNode *sec;   // Left source register
+        struct ASTNode *thi;   // Right source register
         struct ASTNode *relay; // For pseudo instructions
 } ASTNode;
 

@@ -212,9 +212,9 @@ static void parseRegister(Token *reg_tok, ASTNode *reg_node)
     if (*(reg_tok->text) == '\0') { return; }
     if (reg_tok->type != TOKEN_REGISTER) { return; }
 
-    reg_node->left = NULL;
-    reg_node->mid = NULL;
-    reg_node->right = NULL;
+    reg_node->fir = NULL;
+    reg_node->sec = NULL;
+    reg_node->thi = NULL;
 
     if (reg_tok->text[0] == 'x' && isdigit(reg_tok->text[1]))
     {
@@ -243,23 +243,23 @@ static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
     if (*(addr_tok->text) == '\0') { return; }
     if (addr_tok->type != TOKEN_ADDRESSING) { return; }
 
-    addr_node->left = NULL;
+    addr_node->fir = NULL;
     addr_node->type = NODE_ADDRESSING;
 
-    // Extract the offset and the reg, put them into the node l_s and r_s
-    addr_node->right = (ASTNode *) calloc(1, sizeof(ASTNode));
-    addr_node->mid = (ASTNode *) calloc(1, sizeof(ASTNode));
-    if (!addr_node->right || !addr_node->mid)
+    // Extract the offset and the reg, put them into the node sec and thi
+    addr_node->sec = (ASTNode *) calloc(1, sizeof(ASTNode));
+    addr_node->thi = (ASTNode *) calloc(1, sizeof(ASTNode));
+    if (!addr_node->thi || !addr_node->sec)
     {
         perror("Memory allocation failed in `parseAddressing`\n");
         exit(EXIT_FAILURE);
     }
-    addr_node->mid->type = NODE_IMMEDIATE;
-    addr_node->right->type = NODE_REGISTER;
+    addr_node->sec->type = NODE_IMMEDIATE;
+    addr_node->thi->type = NODE_REGISTER;
 
     const char *l_paren = strchr(addr_tok->text, '(');
-    strcpy(addr_node->mid->value, addr_tok->text);
-    strcpy(addr_node->right->value, l_paren + 1);
+    strcpy(addr_node->sec->value, addr_tok->text);
+    strcpy(addr_node->thi->value, l_paren + 1);
 }
 
 static void parseImmediate(Token *imm_tok, ASTNode *imm_node)
@@ -267,9 +267,9 @@ static void parseImmediate(Token *imm_tok, ASTNode *imm_node)
     if (*(imm_tok->text) == '\0') { return; }
     if (imm_tok->type != TOKEN_IMMEDIATE) { return; }
 
-    imm_node->left = NULL;
-    imm_node->mid = NULL;
-    imm_node->right = NULL;
+    imm_node->fir = NULL;
+    imm_node->sec = NULL;
+    imm_node->thi = NULL;
     imm_node->type = NODE_IMMEDIATE;
     strcpy(imm_node->value, imm_tok->text);
 }
@@ -326,51 +326,51 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     {
         case BEQZ:
         {
-            sprintf(expanded_inst, "beq %s, x0, %s", expanding_inst->mid->value, expanding_inst->left->value);
+            sprintf(expanded_inst, "beq %s, x0, %s", expanding_inst->sec->value, expanding_inst->fir->value);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
         }
         case BNEZ:
         {
-            sprintf(expanded_inst, "bne %s, x0, %s", expanding_inst->mid->value, expanding_inst->left->value);
+            sprintf(expanded_inst, "bne %s, x0, %s", expanding_inst->sec->value, expanding_inst->fir->value);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
         }
         case J:
         {
-            sprintf(expanded_inst, "jal ra %s", expanding_inst->left->value);
+            sprintf(expanded_inst, "jal ra %s", expanding_inst->fir->value);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
         }
         case JR:
         {
-            sprintf(expanded_inst, "jalr ra %s 0", expanding_inst->left->value);
+            sprintf(expanded_inst, "jalr ra %s 0", expanding_inst->fir->value);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
         }
         case LI:
         {
-            uint32_t imm = atoi(expanding_inst->mid->value);
+            uint32_t imm = atoi(expanding_inst->sec->value);
             uint32_t upper_imm = imm >> 12;
             uint32_t lower_imm = imm & 0xFFF;
             if (upper_imm == 0)
             {
                 strcpy(expanded_inst, "addi");
-                expanding_inst->right = expanding_inst->mid;
-                expanding_inst->mid = expanding_inst->left;
+                expanding_inst->thi = expanding_inst->sec;
+                expanding_inst->sec = expanding_inst->fir;
             }
             else
             {
-                sprintf(expanded_inst, "lui %s, %d", expanding_inst->left->value, upper_imm);
+                sprintf(expanded_inst, "lui %s, %d", expanding_inst->fir->value, upper_imm);
                 tokenize(expanded_inst, tokens);
                 parse(tokens, expanding_inst);
 
                 ASTNode *new_inst = (ASTNode *) calloc(1, sizeof(ASTNode));
-                sprintf(expanded_inst, "addi %s, %s, %d", expanding_inst->left->value, expanding_inst->left->value, lower_imm);
+                sprintf(expanded_inst, "addi %s, %s, %d", expanding_inst->fir->value, expanding_inst->fir->value, lower_imm);
                 tokenize(expanded_inst, tokens);
                 parse(tokens, new_inst);
                 expanding_inst->relay = new_inst;
@@ -379,7 +379,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         }
         case MV:
         {
-            sprintf(expanded_inst, "addi %s, %s, 0", expanding_inst->left->value, expanding_inst->mid->value);
+            sprintf(expanded_inst, "addi %s, %s, 0", expanding_inst->fir->value, expanding_inst->sec->value);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
@@ -434,9 +434,9 @@ void freeAST(ASTNode **node)
         return;
 
     // Recursively free the child nodes
-    freeAST(&(*node)->left);
-    freeAST(&(*node)->mid);
-    freeAST(&(*node)->right);
+    freeAST(&(*node)->fir);
+    freeAST(&(*node)->sec);
+    freeAST(&(*node)->thi);
     freeAST(&(*node)->relay);
 
     // Free the current node
