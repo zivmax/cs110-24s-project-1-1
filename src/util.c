@@ -345,7 +345,7 @@ static void parseToken(Token *tok, ASTNode *node)
 static void expandPseudoInstruction(ASTNode *expanding_inst)
 {
     if (expanding_inst == NULL) { exit(EXIT_FAILURE); }
-    if (expanding_inst->type != NODE_INSTRUCTION) { exit(EXIT_FAILURE); }
+    if (expanding_inst->type != NODE_INSTRUCTION_PSEUDO) { exit(EXIT_FAILURE); }
 
     size_t count;
     size_t total_inst_amount = sizeof(INST) / sizeof(INST[0]);
