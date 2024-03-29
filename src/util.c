@@ -310,10 +310,12 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     if (expanding_inst == NULL) { return; }
     if (expanding_inst->type != NODE_INSTRUCTION) { return; }
 
-    size_t idx;
-    for (idx = 0; idx < sizeof(PSEUDO_INST) / sizeof(PSEUDO_INST[0]); idx++)
+    size_t count;
+    size_t total_inst_amount = sizeof(INST) / sizeof(INST[0]);
+    size_t pseudo_amount = sizeof(PSEUDO_INST) / sizeof(PSEUDO_INST[0]);
+    for (count = 0; count < pseudo_amount; ++count)
     {
-        if (strcmp(expanding_inst->value, PSEUDO_INST[idx]) == 0)
+        if (strcmp(expanding_inst->value, PSEUDO_INST[total_inst_amount - count - 1]) == 0)
         {
             break;
         }
@@ -322,7 +324,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     char expanded_inst[64];
     Token *tokens = (Token *) calloc(4, sizeof(Token));
 
-    switch (idx)
+    switch (total_inst_amount - count)
     {
         case BEQZ:
         {

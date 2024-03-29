@@ -23,6 +23,55 @@ static const char *INST[] = {
 static const char *PSEUDO_INST[] = {
     "beqz", "bnez", "j", "jr", "li", "mv"};
 
+#define ADD 0
+#define MUL 1
+#define SUB 2
+#define SLL 3
+#define MULH 4
+#define SLT 5
+#define SLTU 6
+#define XOR 7
+#define DIV 8
+#define SRL 9
+#define SRA 10
+#define OR 11
+#define REM 12
+#define AND 13
+#define LB 14
+#define LH 15
+#define LW 16
+#define LBU 17
+#define LHU 18
+#define ADDI 19
+#define SLLI 20
+#define SLTI 21
+#define SLTIU 22
+#define XORI 23
+#define SRLI 24
+#define SRAI 25
+#define ORI 26
+#define ANDI 27
+#define JALR 28
+#define ECALL 29
+#define SB 30
+#define SH 31
+#define SW 32
+#define BEQ 33
+#define BNE 34
+#define BLT 35
+#define BGE 36
+#define BLTU 37
+#define BGEU 38
+#define AUIPC 39
+#define LUI 40
+#define JAL 41
+#define BEQZ 42
+#define BNEZ 43
+#define J 44
+#define JR 45
+#define LI 46
+#define MV 47
+
 // Token types
 typedef enum {
     TOKEN_UNKNOWN,
