@@ -291,7 +291,7 @@ static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
     addr_node->type = NODE_ADDRESSING;
     addr_node->thi = NULL;
 
-    // Extract the offset and the reg, put them into the node sec and thi
+    // Extract the offset and the reg, put them into the node fir and sec
     addr_node->fir = (ASTNode *) calloc(1, sizeof(ASTNode));
     addr_node->sec = (ASTNode *) calloc(1, sizeof(ASTNode));
 
