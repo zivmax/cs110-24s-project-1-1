@@ -202,8 +202,8 @@ int tokenize(char *line, Token *toks)
 
 static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
 {
-    if (*(inst_tok->text) == '\0') { return; }
-    if (inst_tok->type != TOKEN_INSTRUCTION) { return; }
+    if (*(inst_tok->text) == '\0') { exit(EXIT_FAILURE); }
+    if (inst_tok->type != TOKEN_INSTRUCTION) { exit(EXIT_FAILURE); }
 
     inst_node->type = NODE_INSTRUCTION;
     inst_node->fir = NULL;
@@ -253,9 +253,9 @@ static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
 
 static void parseRegister(Token *reg_tok, ASTNode *reg_node)
 {
-    if (*(reg_tok->text) == '\0') { return; }
-    if (reg_tok->type != TOKEN_REGISTER) { return; }
-    
+    if (*(reg_tok->text) == '\0') { exit(EXIT_FAILURE); }
+    if (reg_tok->type != TOKEN_REGISTER) { exit(EXIT_FAILURE); }
+
     reg_node->type = NODE_REGISTER;
     reg_node->fir = NULL;
     reg_node->sec = NULL;
@@ -283,10 +283,22 @@ static void parseRegister(Token *reg_tok, ASTNode *reg_node)
     }
 }
 
+static void parseImmediate(Token *imm_tok, ASTNode *imm_node)
+{
+    if (*(imm_tok->text) == '\0') { exit(EXIT_FAILURE); }
+    if (imm_tok->type != TOKEN_IMMEDIATE) { exit(EXIT_FAILURE); }
+
+    imm_node->type = NODE_IMMEDIATE;
+    imm_node->fir = NULL;
+    imm_node->sec = NULL;
+    imm_node->thi = NULL;
+    strcpy(imm_node->value, imm_tok->text);
+}
+
 static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
 {
-    if (*(addr_tok->text) == '\0') { return; }
-    if (addr_tok->type != TOKEN_ADDRESSING) { return; }
+    if (*(addr_tok->text) == '\0') { exit(EXIT_FAILURE); }
+    if (addr_tok->type != TOKEN_ADDRESSING) { exit(EXIT_FAILURE); }
 
     addr_node->type = NODE_ADDRESSING;
     addr_node->thi = NULL;
@@ -295,25 +307,19 @@ static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
     addr_node->fir = (ASTNode *) calloc(1, sizeof(ASTNode));
     addr_node->sec = (ASTNode *) calloc(1, sizeof(ASTNode));
 
-    addr_node->fir->type = NODE_IMMEDIATE;
-    addr_node->sec->type = NODE_REGISTER;
+    Token *imme_tok = (Token *) calloc(1, sizeof(Token));
+    Token *reg_tok = (Token *) calloc(1, sizeof(Token));
 
-    const char *imme = strtok(addr_tok->text, "()");
-    const char *reg = strtok(NULL, "()");
-    strcpy(addr_node->fir->value, imme);
-    strcpy(addr_node->sec->value, reg);
-}
+    imme_tok->type = TOKEN_IMMEDIATE;
+    reg_tok->type = TOKEN_REGISTER;
+    strcpy(imme_tok->text, strtok(addr_tok->text, "()"));
+    strcpy(reg_tok->text, strtok(NULL, "()"));
 
-static void parseImmediate(Token *imm_tok, ASTNode *imm_node)
-{
-    if (*(imm_tok->text) == '\0') { return; }
-    if (imm_tok->type != TOKEN_IMMEDIATE) { return; }
+    parseImmediate(imme_tok, addr_node->fir);
+    parseRegister(reg_tok, addr_node->sec);
 
-    imm_node->type = NODE_IMMEDIATE;
-    imm_node->fir = NULL;
-    imm_node->sec = NULL;
-    imm_node->thi = NULL;
-    strcpy(imm_node->value, imm_tok->text);
+    free(imme_tok);
+    free(reg_tok);
 }
 
 static void parseToken(Token *tok, ASTNode *node)
@@ -338,8 +344,8 @@ static void parseToken(Token *tok, ASTNode *node)
 
 static void expandPseudoInstruction(ASTNode *expanding_inst)
 {
-    if (expanding_inst == NULL) { return; }
-    if (expanding_inst->type != NODE_INSTRUCTION) { return; }
+    if (expanding_inst == NULL) { exit(EXIT_FAILURE); }
+    if (expanding_inst->type != NODE_INSTRUCTION) { exit(EXIT_FAILURE); }
 
     size_t count;
     size_t total_inst_amount = sizeof(INST) / sizeof(INST[0]);
