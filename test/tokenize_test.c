@@ -6,9 +6,14 @@
 void print_token(const Token *token)
 {
     const char *type_strings[] = {
-        "INS", "REG", "IMME", "ADDR", "UNKNOWN"};
+        "UNKNOWN",
+        "INS",
+        "REG",
+        "IMME",
+        "ADDR",
+    };
 
-    if (token->type < 0 || token->type > TOKEN_UNKNOWN)
+    if (token->type < 0 || token->type > TOKEN_ADDRESSING)
     {
         printf("Invalid token type\t");
         return;

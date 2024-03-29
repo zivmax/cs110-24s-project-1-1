@@ -71,20 +71,18 @@ typedef struct ASTNode
         struct ASTNode *relay; // For pseudo instructions
 } ASTNode;
 
-void freeAST(ASTNode *node);
+void freeAST(ASTNode **node);
 
 typedef uint32_t machineCode;
-typedef machineCode *machineCodes;
 
 // Function to parse tokens and construct the AST
 int parse(Token *tokens, ASTNode *ast_root);
 
 // Function to encode an AST into machine codes
-machineCodes encode_AST(ASTNode *ast_root);
+int encode_AST(ASTNode *ast_root, machineCode *machine_codes);
 
 // Function to encode an instruction node into machine code
 machineCode encode_base(ASTNode *instruction_node);
-machineCodes encode_pseudo(ASTNode *instruction_node);
 
 // Helper functions for encoding different types of instructions
 machineCode encode_R(ASTNode *instruction_node);

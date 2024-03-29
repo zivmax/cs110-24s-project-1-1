@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
 // Begin Tokenization Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -259,7 +258,6 @@ static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
     addr_node->right->type = NODE_REGISTER;
 
     const char *l_paren = strchr(addr_tok->text, '(');
-    const char *r_paren = strchr(addr_tok->text, ')');
     strcpy(addr_node->mid->value, addr_tok->text);
     strcpy(addr_node->right->value, l_paren + 1);
 }
@@ -328,29 +326,29 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     {
         case BEQZ:
         {
-            sprintf(expanding_inst->value, "beq %s, x0, %s", expanding_inst->mid->value, expanding_inst->left->value);
-            tokenize(expanding_inst, tokens);
+            sprintf(expanded_inst, "beq %s, x0, %s", expanding_inst->mid->value, expanding_inst->left->value);
+            tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
         }
         case BNEZ:
         {
-            sprintf(expanding_inst->value, "bne %s, x0, %s", expanding_inst->mid->value, expanding_inst->left->value);
-            tokenize(expanding_inst, tokens);
+            sprintf(expanded_inst, "bne %s, x0, %s", expanding_inst->mid->value, expanding_inst->left->value);
+            tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
         }
         case J:
         {
-            sprintf(expanding_inst->value, "jal ra %s", expanding_inst->left->value);
-            tokenize(expanding_inst, tokens);
+            sprintf(expanded_inst, "jal ra %s", expanding_inst->left->value);
+            tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
         }
         case JR:
         {
-            sprintf(expanding_inst->value, "jalr ra %s 0", expanding_inst->left->value);
-            tokenize(expanding_inst, tokens);
+            sprintf(expanded_inst, "jalr ra %s 0", expanding_inst->left->value);
+            tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
         }
@@ -361,19 +359,19 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
             uint32_t lower_imm = imm & 0xFFF;
             if (upper_imm == 0)
             {
-                strcpy(expanding_inst->value, "addi");
+                strcpy(expanded_inst, "addi");
                 expanding_inst->right = expanding_inst->mid;
                 expanding_inst->mid = expanding_inst->left;
             }
             else
             {
-                sprintf(expanding_inst->value, "lui %s, %d", expanding_inst->left->value, upper_imm);
-                tokenize(expanding_inst, tokens);
+                sprintf(expanded_inst, "lui %s, %d", expanding_inst->left->value, upper_imm);
+                tokenize(expanded_inst, tokens);
                 parse(tokens, expanding_inst);
 
                 ASTNode *new_inst = (ASTNode *) calloc(1, sizeof(ASTNode));
-                sprintf(new_inst->value, "addi %s, %s, %d", expanding_inst->left->value, expanding_inst->left->value, lower_imm);
-                tokenize(new_inst, tokens);
+                sprintf(expanded_inst, "addi %s, %s, %d", expanding_inst->left->value, expanding_inst->left->value, lower_imm);
+                tokenize(expanded_inst, tokens);
                 parse(tokens, new_inst);
                 expanding_inst->relay = new_inst;
             }
@@ -381,14 +379,15 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         }
         case MV:
         {
-            sprintf(expanding_inst->value, "addi %s, %s, 0", expanding_inst->left->value, expanding_inst->mid->value);
-            tokenize(expanding_inst, tokens);
+            sprintf(expanded_inst, "addi %s, %s, 0", expanding_inst->left->value, expanding_inst->mid->value);
+            tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
         }
         default:
             break;
     }
+    free(tokens);
 }
 
 static bool syntax_check(Token *tokens)
@@ -399,7 +398,6 @@ static bool syntax_check(Token *tokens)
 int parse(Token *tokens, ASTNode *ast_root)
 {
     // Check the size of tokens
-    tokens = (Token *) realloc(tokens, sizeof(Token) * 4);
     if (!tokens)
     {
         perror("Tokens size check failed in `parse`\n");
@@ -412,7 +410,7 @@ int parse(Token *tokens, ASTNode *ast_root)
     strncpy(ast_root->value, tokens[0].text, sizeof(ast_root->value) - 1);
 
     // Pointing to the first node inside the struct
-    ASTNode **tricky_ptr = ast_root + sizeof(NodeType) + sizeof(char) * 16;
+    ASTNode **tricky_ptr = &(ast_root->left);
 
     // Parse the rest of the tokens into AST Nodes
     for (size_t i = 1; i < 4 && tokens[i].type != TOKEN_UNKNOWN; i++)

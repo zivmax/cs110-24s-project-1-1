@@ -13,8 +13,12 @@ int assembler(FILE *input_file, FILE *output_file)
 
         if (tokenize(line, tokens) != -1 && parse(tokens, ast_root) != -1)
         {
-            machineCodes machine_codes = encode_AST(ast_root);
-            dump_code(output_file, machine_codes);
+            machineCode *machine_codes = (machineCode *) calloc(1, sizeof(machineCode));
+            size_t code_num = encode_AST(ast_root, machine_codes);
+            for (size_t i = 0; i < code_num; i++)
+            {
+                fprintf(output_file, "%08x\n", machine_codes[i]);
+            }
         }
         else
         {
@@ -23,7 +27,7 @@ int assembler(FILE *input_file, FILE *output_file)
 
         // Cleanup
         free(tokens);
-        freeAST(ast_root);
+        freeAST(&ast_root);
     }
     return 0;
 }
