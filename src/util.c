@@ -200,12 +200,55 @@ int tokenize(char *line, Token *toks)
 // Begin Parsing Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-#define BEQZ 0
-#define BNEZ 1
-#define J 2
-#define JR 3
-#define LI 4
-#define MV 5
+static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
+{
+    if (*(inst_tok->text) == '\0') { return; }
+    if (inst_tok->type != TOKEN_INSTRUCTION) { return; }
+
+    inst_node->fir = NULL;
+    inst_node->sec = NULL;
+    inst_node->thi = NULL;
+    inst_node->relay = NULL;
+
+    strcpy(inst_node->value, inst_tok->text);
+
+    // Determine the instruction ID number
+    size_t compare_count = 0;
+    while (strcmp(inst_node->value, INST[inst_node->type]) != 0)
+    {
+        compare_count++;
+    }
+
+    // Determine the instruction type by range of ID
+    if (compare_count <= AND)
+    {
+        inst_node->type = NODE_INSTRUCTION_R;
+    }
+    else if (compare_count <= ECALL)
+    {
+        inst_node->type = NODE_INSTRUCTION_I;
+    }
+    else if (compare_count <= SW)
+    {
+        inst_node->type = NODE_INSTRUCTION_S;
+    }
+    else if (compare_count <= AUIPC)
+    {
+        inst_node->type = NODE_INSTRUCTION_SB;
+    }
+    else if (compare_count <= LUI)
+    {
+        inst_node->type = NODE_INSTRUCTION_U;
+    }
+    else if (compare_count <= JAL)
+    {
+        inst_node->type = NODE_INSTRUCTION_UJ;
+    }
+    else
+    {
+        inst_node->type = NODE_INSTRUCTION_PSEUDO;
+    }
+}
 
 static void parseRegister(Token *reg_tok, ASTNode *reg_node)
 {
@@ -287,6 +330,10 @@ static void parseToken(Token *tok, ASTNode *node)
     else if (tok->type == TOKEN_ADDRESSING)
     {
         parseAddressing(tok, node);
+    }
+    else if (tok->type == TOKEN_INSTRUCTION)
+    {
+        parseInstruction(tok, node);
     }
 }
 
@@ -392,24 +439,24 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     free(tokens);
 }
 
-int parse(Token *tokens, ASTNode *ast_root)
+int parse(Token *tokens, ASTNode *inst_ast)
 {
     // Copy the instruction into the root node value
-    strncpy(ast_root->value, tokens[0].text, sizeof(ast_root->value) - 1);
+    parseInstruction(&tokens[0], inst_ast);
 
-    if (isPseudoInstruction(tokens[0].text))
+    if (inst_ast->type == NODE_INSTRUCTION_PSEUDO)
     {
-        expandPseudoInstruction(ast_root);
+        expandPseudoInstruction(inst_ast);
     }
     else
     {
         // Pointing to the first node inside the struct
-        ASTNode **tricky_ptr = &(ast_root->fir);
+        ASTNode **tricky_ptr = &(inst_ast->fir);
 
         // Parse the rest of the tokens into AST Nodes
         for (size_t i = 1; i < 4 && tokens[i].type != TOKEN_UNKNOWN; ++i)
         {
-            *tricky_ptr = (ASTNode *) calloc(1, sizeof(ASTNode));
+            tricky_ptr[i - 1] = (ASTNode *) calloc(1, sizeof(ASTNode));
             parseToken(&tokens[i], tricky_ptr[i - 1]);
         }
     }
