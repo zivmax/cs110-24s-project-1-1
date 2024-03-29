@@ -25,7 +25,7 @@ void print_token(const Token *token)
 // Function to tokenize and print all tokens for a single line
 void process_line(char *line)
 {
-    Token *tokens = (Token *) malloc(sizeof(Token) * 4);
+    Token *tokens = (Token *) calloc(4, sizeof(Token));
     int tok_count = tokenize(line, tokens);
 
     for (int i = 0; i < tok_count; ++i)
