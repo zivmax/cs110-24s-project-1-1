@@ -214,7 +214,7 @@ static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
 
     // Determine the instruction ID number
     size_t compare_count = 0;
-    while (strcmp(inst_node->value, INST[inst_node->type]) != 0)
+    while (strcmp(inst_node->value, INST[compare_count]) != 0)
     {
         compare_count++;
     }
@@ -455,10 +455,10 @@ void freeAST(ASTNode **node)
         return;
 
     // Recursively free the child nodes
-    freeAST(&(*node)->fir);
-    freeAST(&(*node)->sec);
-    freeAST(&(*node)->thi);
-    freeAST(&(*node)->relay);
+    if ((*node)->fir != NULL) { freeAST(&(*node)->fir); }
+    if ((*node)->sec != NULL) { freeAST(&(*node)->sec); }
+    if ((*node)->thi != NULL) { freeAST(&(*node)->thi); }
+    if ((*node)->relay != NULL) { freeAST(&(*node)->relay); }
 
     // Free the current node
     free(*node);

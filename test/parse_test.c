@@ -95,7 +95,7 @@ void process_line(char *line)
 
 int main()
 {
-    FILE *file = fopen("test.S", "r");
+    FILE *file = fopen("test/test.S", "r");
     if (!file)
     {
         perror("Failed to open file");

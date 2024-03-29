@@ -1,2 +1,2 @@
 CC = gcc
-CFLAGS = -g -std=c11 -Wpedantic -Wall -Wextra -Werror -Wvla
+CFLAGS = -g -ggdb3 -std=c11 -Wpedantic -Wall -Wextra -Werror -Wvla
