@@ -17,7 +17,7 @@ static bool isInstruction(const char *str)
 {
     if (str == NULL || *str == '\0') { return false; }
 
-    for (size_t i = 0; i < sizeof(INST) / sizeof(INST[0]); i++)
+    for (size_t i = 0; i < sizeof(INST) / sizeof(INST[0]); ++i)
     {
         if (strcmp(str, INST[i]) == 0)
         {
@@ -73,7 +73,7 @@ static bool isImmediate(const char *str)
 
     if (str[start_idx] == '\0') { return false; }
 
-    for (int i = start_idx; str[i] != '\0'; i++)
+    for (int i = start_idx; str[i] != '\0'; ++i)
     {
         // Found a non-digit character, so it's not a valid immediate
         if (!isdigit(str[i])) { return false; }
@@ -294,7 +294,7 @@ static bool isPseudoInstruction(const char *inst)
 {
     if (inst == NULL || *inst == '\0') { return false; }
 
-    for (size_t i = 0; i < sizeof(PSEUDO_INST) / sizeof(PSEUDO_INST[0]); i++)
+    for (size_t i = 0; i < sizeof(PSEUDO_INST) / sizeof(PSEUDO_INST[0]); ++i)
     {
         if (strcmp(inst, PSEUDO_INST[i]) == 0)
         {
@@ -392,22 +392,8 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     free(tokens);
 }
 
-static bool syntax_check(Token *tokens)
-{
-    return (bool) tokens;
-}
-
 int parse(Token *tokens, ASTNode *ast_root)
 {
-    // Check the size of tokens
-    if (!tokens)
-    {
-        perror("Tokens size check failed in `parse`\n");
-        exit(EXIT_FAILURE);
-    }
-
-    if (syntax_check(tokens) == false) { return -1; }
-
     // Copy the instruction into the root node value
     strncpy(ast_root->value, tokens[0].text, sizeof(ast_root->value) - 1);
 
@@ -426,10 +412,6 @@ int parse(Token *tokens, ASTNode *ast_root)
             *tricky_ptr = (ASTNode *) calloc(1, sizeof(ASTNode));
             parseToken(&tokens[i], tricky_ptr[i - 1]);
         }
-
-    if (isPseudoInstruction(tokens[0].text))
-    {
-        expandPseudoInstruction(ast_root);
     }
 
     return 0;
