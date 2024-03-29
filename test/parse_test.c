@@ -111,6 +111,7 @@ int main(int argc, char *argv[])
     char line[128];
     while (fgets(line, sizeof(line), file))
     {
+        printf("\nINPUT: %s\n", line);
         process_line(line);
     }
 
