@@ -205,6 +205,7 @@ static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
     if (*(inst_tok->text) == '\0') { return; }
     if (inst_tok->type != TOKEN_INSTRUCTION) { return; }
 
+    inst_node->type = NODE_INSTRUCTION;
     inst_node->fir = NULL;
     inst_node->sec = NULL;
     inst_node->thi = NULL;
@@ -254,7 +255,8 @@ static void parseRegister(Token *reg_tok, ASTNode *reg_node)
 {
     if (*(reg_tok->text) == '\0') { return; }
     if (reg_tok->type != TOKEN_REGISTER) { return; }
-
+    
+    reg_node->type = NODE_REGISTER;
     reg_node->fir = NULL;
     reg_node->sec = NULL;
     reg_node->thi = NULL;
@@ -286,8 +288,8 @@ static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
     if (*(addr_tok->text) == '\0') { return; }
     if (addr_tok->type != TOKEN_ADDRESSING) { return; }
 
-    addr_node->fir = NULL;
     addr_node->type = NODE_ADDRESSING;
+    addr_node->fir = NULL;
 
     // Extract the offset and the reg, put them into the node sec and thi
     addr_node->sec = (ASTNode *) calloc(1, sizeof(ASTNode));
@@ -310,10 +312,10 @@ static void parseImmediate(Token *imm_tok, ASTNode *imm_node)
     if (*(imm_tok->text) == '\0') { return; }
     if (imm_tok->type != TOKEN_IMMEDIATE) { return; }
 
+    imm_node->type = NODE_IMMEDIATE;
     imm_node->fir = NULL;
     imm_node->sec = NULL;
     imm_node->thi = NULL;
-    imm_node->type = NODE_IMMEDIATE;
     strcpy(imm_node->value, imm_tok->text);
 }
 
