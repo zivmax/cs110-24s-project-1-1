@@ -337,21 +337,6 @@ static void parseToken(Token *tok, ASTNode *node)
     }
 }
 
-static bool isPseudoInstruction(const char *inst)
-{
-    if (inst == NULL || *inst == '\0') { return false; }
-
-    for (size_t i = 0; i < sizeof(PSEUDO_INST) / sizeof(PSEUDO_INST[0]); ++i)
-    {
-        if (strcmp(inst, PSEUDO_INST[i]) == 0)
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
-
 static void expandPseudoInstruction(ASTNode *expanding_inst)
 {
     if (expanding_inst == NULL) { return; }
