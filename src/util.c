@@ -365,14 +365,14 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     {
         case BEQZ:
         {
-            sprintf(expanded_inst, "beq x%s, x0, %s", expanding_inst->sec->value, expanding_inst->fir->value);
+            sprintf(expanded_inst, "beq x%s, x0, %s", expanding_inst->fir->value, expanding_inst->sec->value);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
         }
         case BNEZ:
         {
-            sprintf(expanded_inst, "bne x%s, x0, %s", expanding_inst->sec->value, expanding_inst->fir->value);
+            sprintf(expanded_inst, "bne x%s, x0, %s", expanding_inst->fir->value, expanding_inst->sec->value);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
