@@ -141,26 +141,11 @@ static bool isAddressing(const char *str)
  */
 static TokenType determine_token_type(Token tok)
 {
-    if (isInstruction(tok.text))
-    {
-        return TOKEN_INST;
-    }
-    else if (isRegister(tok.text))
-    {
-        return TOKEN_REG;
-    }
-    else if (isImmediate(tok.text))
-    {
-        return TOKEN_IMME;
-    }
-    else if (isAddressing(tok.text))
-    {
-        return TOKEN_ADDR;
-    }
-    else
-    {
-        return TOKEN_UNKNOWN;
-    }
+    if (isInstruction(tok.text)) { return TOKEN_INST; }
+    else if (isRegister(tok.text)) { return TOKEN_REG; }
+    else if (isImmediate(tok.text)) { return TOKEN_IMME; }
+    else if (isAddressing(tok.text)) { return TOKEN_ADDR; }
+    else { return TOKEN_UNKNOWN; }
 }
 
 
@@ -229,13 +214,13 @@ static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
     }
 
     // Determine the instruction type by range of ID
-    inst_node->type = (compare_count <= AND) ? NODE_INST_R :
-                      (compare_count <= ECALL) ? NODE_INST_I :
-                      (compare_count <= SW) ? NODE_INST_S :
-                      (compare_count <= AUIPC) ? NODE_INST_SB :
-                      (compare_count <= LUI) ? NODE_INST_U :
-                      (compare_count <= JAL) ? NODE_INST_UJ :
-                      NODE_INST_PSEUDO;
+    inst_node->type = (compare_count <= AND)     ? NODE_INST_R
+                      : (compare_count <= ECALL) ? NODE_INST_I
+                      : (compare_count <= SW)    ? NODE_INST_S
+                      : (compare_count <= AUIPC) ? NODE_INST_SB
+                      : (compare_count <= LUI)   ? NODE_INST_U
+                      : (compare_count <= JAL)   ? NODE_INST_UJ
+                                                 : NODE_INST_PSEUDO;
 }
 
 /**
@@ -347,22 +332,10 @@ static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
  */
 static void parseToken(Token *tok, ASTNode *node)
 {
-    if (tok->type == TOKEN_REG)
-    {
-        parseRegister(tok, node);
-    }
-    else if (tok->type == TOKEN_IMME)
-    {
-        parseImmediate(tok, node);
-    }
-    else if (tok->type == TOKEN_ADDR)
-    {
-        parseAddressing(tok, node);
-    }
-    else if (tok->type == TOKEN_INST)
-    {
-        parseInstruction(tok, node);
-    }
+    if (tok->type == TOKEN_REG) { parseRegister(tok, node); }
+    else if (tok->type == TOKEN_IMME) { parseImmediate(tok, node); }
+    else if (tok->type == TOKEN_ADDR) { parseAddressing(tok, node); }
+    else if (tok->type == TOKEN_INST) { parseInstruction(tok, node); }
 }
 
 /**
