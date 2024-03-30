@@ -75,10 +75,10 @@ static const char *PSEUDO_INST[] = {
 // Token types
 typedef enum {
     TOKEN_UNKNOWN,
-    TOKEN_INSTRUCTION,
-    TOKEN_REGISTER,
-    TOKEN_IMMEDIATE,
-    TOKEN_ADDRESSING
+    TOKEN_INST,
+    TOKEN_REG,
+    TOKEN_IMME,
+    TOKEN_ADDR
 } TokenType;
 
 // Token structure
@@ -104,17 +104,17 @@ size_t tokenize(char *line, Token *toks);
 // AST Node types
 typedef enum {
     NODE_UNKNOWN,
-    NODE_INSTRUCTION_R,
-    NODE_INSTRUCTION_I,
-    NODE_INSTRUCTION_S,
-    NODE_INSTRUCTION_SB,
-    NODE_INSTRUCTION_U,
-    NODE_INSTRUCTION_UJ,
-    NODE_INSTRUCTION_PSEUDO,
-    NODE_INSTRUCTION,
-    NODE_REGISTER,
-    NODE_IMMEDIATE,
-    NODE_ADDRESSING
+    NODE_INST_R,
+    NODE_INST_I,
+    NODE_INST_S,
+    NODE_INST_SB,
+    NODE_INST_U,
+    NODE_INST_UJ,
+    NODE_INST_PSEUDO,
+    NODE_INST,
+    NODE_REG,
+    NODE_IMME,
+    NODE_ADDR
 } NodeType;
 
 // AST Node
@@ -139,12 +139,12 @@ size_t parse(Token *tokens, ASTNode *ast_root);
 size_t encode_AST(ASTNode *ast_root, machineCode **machine_codes);
 
 // Helper functions for encoding different types of instructions
-machineCode encode_R(ASTNode *instruction_node);
-machineCode encode_I(ASTNode *instruction_node);
-machineCode encode_S(ASTNode *instruction_node);
-machineCode encode_SB(ASTNode *instruction_node);
-machineCode encode_U(ASTNode *instruction_node);
-machineCode encode_UJ(ASTNode *instruction_node);
+machineCode encode_R(ASTNode *inst_node);
+machineCode encode_I(ASTNode *inst_node);
+machineCode encode_S(ASTNode *inst_node);
+machineCode encode_SB(ASTNode *inst_node);
+machineCode encode_U(ASTNode *inst_node);
+machineCode encode_UJ(ASTNode *inst_node);
 
 void dump_code(FILE *file_, uint32_t code);
 

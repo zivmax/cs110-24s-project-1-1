@@ -143,19 +143,19 @@ static TokenType determine_token_type(Token tok)
 {
     if (isInstruction(tok.text))
     {
-        return TOKEN_INSTRUCTION;
+        return TOKEN_INST;
     }
     else if (isRegister(tok.text))
     {
-        return TOKEN_REGISTER;
+        return TOKEN_REG;
     }
     else if (isImmediate(tok.text))
     {
-        return TOKEN_IMMEDIATE;
+        return TOKEN_IMME;
     }
     else if (isAddressing(tok.text))
     {
-        return TOKEN_ADDRESSING;
+        return TOKEN_ADDR;
     }
     else
     {
@@ -211,9 +211,9 @@ size_t tokenize(char *line, Token *toks)
 static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
 {
     if (*(inst_tok->text) == '\0') { exit(EXIT_FAILURE); }
-    if (inst_tok->type != TOKEN_INSTRUCTION) { exit(EXIT_FAILURE); }
+    if (inst_tok->type != TOKEN_INST) { exit(EXIT_FAILURE); }
 
-    inst_node->type = NODE_INSTRUCTION;
+    inst_node->type = NODE_INST;
     inst_node->fir = NULL;
     inst_node->sec = NULL;
     inst_node->thi = NULL;
@@ -231,31 +231,31 @@ static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
     // Determine the instruction type by range of ID
     if (compare_count <= AND)
     {
-        inst_node->type = NODE_INSTRUCTION_R;
+        inst_node->type = NODE_INST_R;
     }
     else if (compare_count <= ECALL)
     {
-        inst_node->type = NODE_INSTRUCTION_I;
+        inst_node->type = NODE_INST_I;
     }
     else if (compare_count <= SW)
     {
-        inst_node->type = NODE_INSTRUCTION_S;
+        inst_node->type = NODE_INST_S;
     }
     else if (compare_count <= AUIPC)
     {
-        inst_node->type = NODE_INSTRUCTION_SB;
+        inst_node->type = NODE_INST_SB;
     }
     else if (compare_count <= LUI)
     {
-        inst_node->type = NODE_INSTRUCTION_U;
+        inst_node->type = NODE_INST_U;
     }
     else if (compare_count <= JAL)
     {
-        inst_node->type = NODE_INSTRUCTION_UJ;
+        inst_node->type = NODE_INST_UJ;
     }
     else
     {
-        inst_node->type = NODE_INSTRUCTION_PSEUDO;
+        inst_node->type = NODE_INST_PSEUDO;
     }
 }
 
@@ -271,10 +271,10 @@ static void parseRegister(Token *reg_tok, ASTNode *reg_node)
     if (*(reg_tok->text) == '\0') { exit(EXIT_FAILURE); }
 
     // Check if the token type is a register
-    if (reg_tok->type != TOKEN_REGISTER) { exit(EXIT_FAILURE); }
+    if (reg_tok->type != TOKEN_REG) { exit(EXIT_FAILURE); }
 
-    // Set the register node type to NODE_REGISTER
-    reg_node->type = NODE_REGISTER;
+    // Set the register node type to NODE_REG
+    reg_node->type = NODE_REG;
     reg_node->fir = NULL;
     reg_node->sec = NULL;
     reg_node->thi = NULL;
@@ -318,9 +318,9 @@ static void parseRegister(Token *reg_tok, ASTNode *reg_node)
 static void parseImmediate(Token *imm_tok, ASTNode *imm_node)
 {
     if (*(imm_tok->text) == '\0') { exit(EXIT_FAILURE); }
-    if (imm_tok->type != TOKEN_IMMEDIATE) { exit(EXIT_FAILURE); }
+    if (imm_tok->type != TOKEN_IMME) { exit(EXIT_FAILURE); }
 
-    imm_node->type = NODE_IMMEDIATE;
+    imm_node->type = NODE_IMME;
     imm_node->fir = NULL;
     imm_node->sec = NULL;
     imm_node->thi = NULL;
@@ -336,9 +336,9 @@ static void parseImmediate(Token *imm_tok, ASTNode *imm_node)
 static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
 {
     if (*(addr_tok->text) == '\0') { exit(EXIT_FAILURE); }
-    if (addr_tok->type != TOKEN_ADDRESSING) { exit(EXIT_FAILURE); }
+    if (addr_tok->type != TOKEN_ADDR) { exit(EXIT_FAILURE); }
 
-    addr_node->type = NODE_ADDRESSING;
+    addr_node->type = NODE_ADDR;
     addr_node->thi = NULL;
 
     // Extract the offset and the reg, put them into the node fir and sec
@@ -348,8 +348,8 @@ static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
     Token *imme_tok = (Token *) calloc(1, sizeof(Token));
     Token *reg_tok = (Token *) calloc(1, sizeof(Token));
 
-    imme_tok->type = TOKEN_IMMEDIATE;
-    reg_tok->type = TOKEN_REGISTER;
+    imme_tok->type = TOKEN_IMME;
+    reg_tok->type = TOKEN_REG;
     strcpy(imme_tok->text, strtok(addr_tok->text, "()"));
     strcpy(reg_tok->text, strtok(NULL, "()"));
 
@@ -368,19 +368,19 @@ static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
  */
 static void parseToken(Token *tok, ASTNode *node)
 {
-    if (tok->type == TOKEN_REGISTER)
+    if (tok->type == TOKEN_REG)
     {
         parseRegister(tok, node);
     }
-    else if (tok->type == TOKEN_IMMEDIATE)
+    else if (tok->type == TOKEN_IMME)
     {
         parseImmediate(tok, node);
     }
-    else if (tok->type == TOKEN_ADDRESSING)
+    else if (tok->type == TOKEN_ADDR)
     {
         parseAddressing(tok, node);
     }
-    else if (tok->type == TOKEN_INSTRUCTION)
+    else if (tok->type == TOKEN_INST)
     {
         parseInstruction(tok, node);
     }
@@ -394,7 +394,7 @@ static void parseToken(Token *tok, ASTNode *node)
 static void expandPseudoInstruction(ASTNode *expanding_inst)
 {
     if (expanding_inst == NULL) { exit(EXIT_FAILURE); }
-    if (expanding_inst->type != NODE_INSTRUCTION_PSEUDO) { exit(EXIT_FAILURE); }
+    if (expanding_inst->type != NODE_INST_PSEUDO) { exit(EXIT_FAILURE); }
 
     size_t count;
     size_t total_inst_amount = sizeof(INST) / sizeof(INST[0]);
@@ -484,21 +484,21 @@ static bool syntaxCheck(ASTNode *inst_ast)
 
     switch (inst_ast->type)
     {
-        case NODE_INSTRUCTION_R:
-        case NODE_INSTRUCTION_SB:
+        case NODE_INST_R:
+        case NODE_INST_SB:
         {
             if (inst_ast->fir == NULL || inst_ast->sec == NULL || inst_ast->thi == NULL) { return false; }
             break;
         }
-        case NODE_INSTRUCTION_I:
-        case NODE_INSTRUCTION_S:
+        case NODE_INST_I:
+        case NODE_INST_S:
         {
             if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
-            if (inst_ast->sec->type != NODE_ADDRESSING && inst_ast->thi == NULL) { return false; }
+            if (inst_ast->sec->type != NODE_ADDR && inst_ast->thi == NULL) { return false; }
             break;
         }
-        case NODE_INSTRUCTION_U:
-        case NODE_INSTRUCTION_UJ:
+        case NODE_INST_U:
+        case NODE_INST_UJ:
         {
             if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
             break;
@@ -532,7 +532,7 @@ size_t parse(Token *tokens, ASTNode *inst_ast)
         parseToken(&tokens[i], tricky_ptr[i - 1]);
     }
 
-    if (inst_ast->type == NODE_INSTRUCTION_PSEUDO)
+    if (inst_ast->type == NODE_INST_PSEUDO)
     {
         expandPseudoInstruction(inst_ast);
     }

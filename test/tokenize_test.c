@@ -13,7 +13,7 @@ void print_token(const Token *token)
         "ADDR",
     };
 
-    if (token->type < 0 || token->type > TOKEN_ADDRESSING)
+    if (token->type < 0 || token->type > TOKEN_ADDR)
     {
         printf("Invalid token type\t");
         return;
