@@ -554,6 +554,57 @@ size_t parse(Token *tokens, ASTNode *inst_ast)
 
 // Begin Encoding Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+static size_t encodeAST(ASTNode *ast_root, machineCode **codes, size_t code_count)
+{
+    if (ast_root == NULL) { exit(EXIT_FAILURE); }
+
+    *codes = (machineCode *) realloc(*codes, (code_count + 1) * sizeof(machineCode));
+    switch (ast_root->type)
+    {
+        case NODE_INST_R:
+        {
+            *codes[code_count] = encode_R(ast_root);
+            break;
+        }
+        case NODE_INST_I:
+        {
+            *codes[code_count] = encode_I(ast_root);
+            break;
+        }
+        case NODE_INST_S:
+        {
+            *codes[code_count] = encode_S(ast_root);
+            break;
+        }
+        case NODE_INST_SB:
+        {
+            *codes[code_count] = encode_SB(ast_root);
+            break;
+        }
+        case NODE_INST_U:
+        {
+            *codes[code_count] = encode_U(ast_root);
+            break;
+        }
+        case NODE_INST_UJ:
+        {
+            *codes[code_count] = encode_UJ(ast_root);
+            break;
+        }
+        default:
+            break;
+    }
+    code_count++;
+
+    if (ast_root->relay != NULL)
+    {
+        code_count = encodeAST(ast_root->relay, codes, code_count);
+    }
+
+    return code_count;
+}
+
+size_t encode(ASTNode *ast_root, machineCode **codes) { return encodeAST(ast_root, codes, 0); }
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 // End Encoding Utility Functions
 
