@@ -189,6 +189,13 @@ static TokenType determine_token_type(Token tok)
 }
 
 
+/**
+ * Tokenizes a given line of text and stores the tokens in an array of Token structures.
+ *
+ * @param line The line of text to be tokenized.
+ * @param toks The array of Token structures to store the tokens.
+ * @return The number of tokens found in the line.
+ */
 size_t tokenize(char *line, Token *toks)
 {
     if (!toks || !line)
@@ -475,6 +482,12 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     free(tokens);
 }
 
+/**
+ * Checks the syntax of an ASTNode representing an instruction.
+ *
+ * @param inst_ast The ASTNode representing the instruction.
+ * @return True if the syntax is valid, false otherwise.
+ */
 static bool syntaxCheck(ASTNode *inst_ast)
 {
     if (inst_ast == NULL) { exit(EXIT_FAILURE); }
