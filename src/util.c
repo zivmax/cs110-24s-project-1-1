@@ -5,10 +5,50 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Begin Memory Utility Functions
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+/**
+ * Frees the children of an ASTNode.
+ *
+ * This function frees the memory allocated for the children of the given ASTNode.
+ * It iterates through the first four children of the node and calls the `freeAST` function
+ * to free each child if it is not NULL.
+ *
+ * @param node The ASTNode whose children need to be freed.
+ */
+void freeNodeChildren(ASTNode *node)
+{
+    if (node == NULL) { return; }
+
+    ASTNode **tricky_ptr = &(node->fir);
+    for (size_t i = 0; i < 4; ++i)
+    {
+        if (tricky_ptr[i] != NULL) { freeAST(&tricky_ptr[i]); }
+    }
+}
+
+/**
+ * Frees the memory allocated for an Abstract Syntax Tree (AST) node and its child nodes.
+ *
+ * @param node The pointer to the ASTNode to free.
+ */
+void freeAST(ASTNode **node)
+{
+    if (node == NULL) { return; }
+
+    // Free the children of the current node
+    freeNodeChildren(*node);
+
+    // Free the current node
+    free(*node);
+    *node = NULL;
+}
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+// End Memory Utility Functions
+
 
 // Begin Tokenization Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 /**
  * Checks if a given string is a valid instruction.
  *
@@ -179,14 +219,12 @@ size_t tokenize(char *line, Token *toks)
 
     return tok_count;
 }
-
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 // End Tokenization Utility Functions
 
 
 // Begin Parsing Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 /**
  * Parses the instruction token and populates the instruction node.
  *
@@ -490,30 +528,6 @@ size_t parse(Token *tokens, ASTNode *inst_ast)
     }
     return (size_t) syntaxCheck(inst_ast);
 }
-
-/**
- * Frees the memory allocated for an Abstract Syntax Tree (AST) node and its child nodes.
- *
- * @param node The pointer to the ASTNode to free.
- */
-void freeAST(ASTNode **node)
-{
-    if (node == NULL)
-        return;
-
-    // Pointing to the first node inside the struct
-    ASTNode **tricky_ptr = &((*node)->fir);
-    // Recursively free the child nodes
-    for (size_t i = 0; i < 4; ++i)
-    {
-        if (tricky_ptr[i] != NULL) { freeAST(&tricky_ptr[i]); }
-    }
-
-    // Free the current node
-    free(*node);
-    *node = NULL;
-}
-
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 // End Parsing Utility Functions
 
@@ -526,15 +540,19 @@ void freeAST(ASTNode **node)
 
 // Begin Printing Utility Functions (!!!DON'T TOUCH!!!)
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-/* Store code into file_ under fixed format */
+/**
+ * Writes the hexadecimal representation of the given code to the specified file.
+ *
+ * @param file_ The file to write the code to.
+ * @param code The code to be written.
+ */
 void dump_code(FILE *file_, uint32_t code) { fprintf(file_, "0x%.8X\n", code); }
 
-/* Output error information to file_ */
-void dump_error_information(FILE *file_)
-{
-    fprintf(file_, "Assembling Error\n");
-}
-
+/**
+ * Writes an error message indicating an assembling error to the specified file.
+ *
+ * @param file_ The file to write the error message to.
+ */
+void dump_error_information(FILE *file_) { fprintf(file_, "Assembling Error\n"); }
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 // End Printing Utility Functions (!!!DON'T TOUCH!!!)
