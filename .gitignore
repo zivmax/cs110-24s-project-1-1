@@ -3,6 +3,8 @@ cmake-build-*/
 build/*
 .vscode/
 main
+test/parse_test
+test/tokenize_test
 
 ### C template
 # Prerequisites
