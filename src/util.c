@@ -4,6 +4,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+
+
 // Begin Tokenization Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -197,9 +200,16 @@ int tokenize(char *line, Token *toks)
 // End Tokenization Utility Functions
 
 
+
 // Begin Parsing Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+/**
+ * Parses the instruction token and populates the instruction node.
+ *
+ * @param inst_tok The instruction token to parse.
+ * @param inst_node The instruction node to populate.
+ */
 static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
 {
     if (*(inst_tok->text) == '\0') { exit(EXIT_FAILURE); }
@@ -251,21 +261,36 @@ static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
     }
 }
 
+/**
+ * Parses a register token and assigns the corresponding register number ID to the register node.
+ *
+ * @param reg_tok The register token to be parsed.
+ * @param reg_node The register node to store the parsed value.
+ */
 static void parseRegister(Token *reg_tok, ASTNode *reg_node)
 {
+    // Check if the register token is empty
     if (*(reg_tok->text) == '\0') { exit(EXIT_FAILURE); }
+    
+    // Check if the token type is a register
     if (reg_tok->type != TOKEN_REGISTER) { exit(EXIT_FAILURE); }
 
+    // Set the register node type to NODE_REGISTER
     reg_node->type = NODE_REGISTER;
     reg_node->fir = NULL;
     reg_node->sec = NULL;
     reg_node->thi = NULL;
 
+    // Check if the register token is in the format 'xN' where N is a digit
     if (reg_tok->text[0] == 'x' && isdigit(reg_tok->text[1]))
     {
+        // Convert the digit after 'x' to an integer
         int reg_num = atoi(reg_tok->text + 1);
+        
+        // Check if the register number is within the valid range (0-31)
         if (reg_num >= 0 && reg_num <= 31)
         {
+            // Store the register number as a string in the register node value
             sprintf(reg_node->value, "%d", reg_num);
         }
     }
@@ -273,16 +298,25 @@ static void parseRegister(Token *reg_tok, ASTNode *reg_node)
     // Conversion for ABI names
     int abi_names_count = sizeof(ABI) / sizeof(ABI[0]);
 
+    // Iterate through the ABI names array
     for (int i = 0; i < abi_names_count; ++i)
     {
+        // Check if the register token matches an ABI name
         if (strcmp(reg_tok->text, ABI[i]) == 0)
         {
+            // Store the ABI index as a string in the register node value
             sprintf(reg_node->value, "%d", i);
             return;
         }
     }
 }
 
+/**
+ * Parses the immediate token and assigns the corresponding value to the immediate node.
+ *
+ * @param imm_tok The immediate token to be parsed.
+ * @param imm_node The immediate node to store the parsed value.
+ */
 static void parseImmediate(Token *imm_tok, ASTNode *imm_node)
 {
     if (*(imm_tok->text) == '\0') { exit(EXIT_FAILURE); }
@@ -295,6 +329,12 @@ static void parseImmediate(Token *imm_tok, ASTNode *imm_node)
     strcpy(imm_node->value, imm_tok->text);
 }
 
+/**
+ * Parses the addressing token and creates an ASTNode for the addressing operation.
+ *
+ * @param addr_tok The addressing token to be parsed.
+ * @param addr_node The ASTNode to store the parsed addressing information.
+ */
 static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
 {
     if (*(addr_tok->text) == '\0') { exit(EXIT_FAILURE); }
@@ -322,6 +362,12 @@ static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
     free(reg_tok);
 }
 
+/**
+ * Parses a token and assigns the corresponding ASTNode to it.
+ *
+ * @param tok The token to be parsed.
+ * @param node The ASTNode to assign the parsed token to.
+ */
 static void parseToken(Token *tok, ASTNode *node)
 {
     if (tok->type == TOKEN_REGISTER)
@@ -342,6 +388,11 @@ static void parseToken(Token *tok, ASTNode *node)
     }
 }
 
+/**
+ * Expands a pseudo instruction into its corresponding assembly instructions.
+ * 
+ * @param expanding_inst The ASTNode representing the pseudo instruction to expand.
+ */
 static void expandPseudoInstruction(ASTNode *expanding_inst)
 {
     if (expanding_inst == NULL) { exit(EXIT_FAILURE); }
@@ -429,6 +480,13 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     free(tokens);
 }
 
+/**
+ * Parses the given tokens into an Abstract Syntax Tree (AST) representation of an instruction.
+ * 
+ * @param tokens The array of tokens to parse.
+ * @param inst_ast The ASTNode representing the instruction.
+ * @return 0 if successful, -1 otherwise.
+ */
 int parse(Token *tokens, ASTNode *inst_ast)
 {
     // Copy the instruction into the root node value
@@ -451,6 +509,11 @@ int parse(Token *tokens, ASTNode *inst_ast)
     return 0;
 }
 
+/**
+ * Frees the memory allocated for an Abstract Syntax Tree (AST) node and its child nodes.
+ * 
+ * @param node The pointer to the ASTNode to free.
+ */
 void freeAST(ASTNode **node)
 {
     if (node == NULL)
@@ -469,6 +532,14 @@ void freeAST(ASTNode **node)
 
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 // End Parsing Utility Functions
+
+
+
+// Begin Encoding Utility Functions
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+// End Encoding Utility Functions
+
 
 
 // Begin Printing Utility Functions (!!!DON'T TOUCH!!!)
