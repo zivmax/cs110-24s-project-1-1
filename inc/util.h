@@ -136,7 +136,7 @@ typedef uint32_t machineCode;
 size_t parse(Token *tokens, ASTNode *ast_root);
 
 // Function to encode an AST into machine codes
-size_t encode_AST(ASTNode *ast_root, machineCode *machine_codes);
+size_t encode_AST(ASTNode *ast_root, machineCode **machine_codes);
 
 // Helper functions for encoding different types of instructions
 machineCode encode_R(ASTNode *instruction_node);
