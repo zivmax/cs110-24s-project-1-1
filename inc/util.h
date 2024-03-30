@@ -138,9 +138,6 @@ int parse(Token *tokens, ASTNode *ast_root);
 // Function to encode an AST into machine codes
 int encode_AST(ASTNode *ast_root, machineCode *machine_codes);
 
-// Function to encode an instruction node into machine code
-machineCode encode_base(ASTNode *instruction_node);
-
 // Helper functions for encoding different types of instructions
 machineCode encode_R(ASTNode *instruction_node);
 machineCode encode_I(ASTNode *instruction_node);
