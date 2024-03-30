@@ -265,44 +265,13 @@ static void parseRegister(Token *reg_tok, ASTNode *reg_node)
 {
     // Check if the register token is empty
     if (*(reg_tok->text) == '\0') { exit(EXIT_FAILURE); }
-
-    // Check if the token type is a register
     if (reg_tok->type != TOKEN_REG) { exit(EXIT_FAILURE); }
 
-    // Set the register node type to NODE_REG
     reg_node->type = NODE_REG;
     reg_node->fir = NULL;
     reg_node->sec = NULL;
     reg_node->thi = NULL;
-
-    // Check if the register token is in the format 'xN' where N is a digit
-    if (reg_tok->text[0] == 'x' && isdigit(reg_tok->text[1]))
-    {
-        // Convert the digit after 'x' to an integer
-        int reg_num = atoi(reg_tok->text + 1);
-
-        // Check if the register number is within the valid range (0-31)
-        if (reg_num >= 0 && reg_num <= 31)
-        {
-            // Store the register number as a string in the register node value
-            sprintf(reg_node->value, "%d", reg_num);
-        }
-    }
-
-    // Conversion for ABI names
-    int abi_names_count = sizeof(ABI) / sizeof(ABI[0]);
-
-    // Iterate through the ABI names array
-    for (int i = 0; i < abi_names_count; ++i)
-    {
-        // Check if the register token matches an ABI name
-        if (strcmp(reg_tok->text, ABI[i]) == 0)
-        {
-            // Store the ABI index as a string in the register node value
-            sprintf(reg_node->value, "%d", i);
-            return;
-        }
-    }
+    strcpy(reg_node->value, reg_tok->text);
 }
 
 /**
@@ -396,7 +365,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     {
         case BEQZ:
         {
-            sprintf(expanded_inst, "beq x%s, x0, %s", expanding_inst->fir->value, expanding_inst->sec->value);
+            sprintf(expanded_inst, "beq %s, x0, %s", expanding_inst->fir->value, expanding_inst->sec->value);
             freeNodeChildren(expanding_inst);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
@@ -404,7 +373,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         }
         case BNEZ:
         {
-            sprintf(expanded_inst, "bne x%s, x0, %s", expanding_inst->fir->value, expanding_inst->sec->value);
+            sprintf(expanded_inst, "bne %s, x0, %s", expanding_inst->fir->value, expanding_inst->sec->value);
             freeNodeChildren(expanding_inst);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
@@ -420,7 +389,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         }
         case JR:
         {
-            sprintf(expanded_inst, "jalr ra x%s 0", expanding_inst->fir->value);
+            sprintf(expanded_inst, "jalr ra %s 0", expanding_inst->fir->value);
             freeNodeChildren(expanding_inst);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
@@ -433,20 +402,20 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
             uint32_t lower_imm = imm & 0xFFF;
             if (upper_imm == 0)
             {
-                sprintf(expanded_inst, "addi x%s, x%s, %d", expanding_inst->fir->value, expanding_inst->fir->value, lower_imm);
+                sprintf(expanded_inst, "addi %s, %s, %d", expanding_inst->fir->value, expanding_inst->fir->value, lower_imm);
                 freeNodeChildren(expanding_inst);
                 tokenize(expanded_inst, tokens);
                 parse(tokens, expanding_inst);
             }
             else
             {
-                sprintf(expanded_inst, "lui x%s, %d", expanding_inst->fir->value, upper_imm);
+                sprintf(expanded_inst, "lui %s, %d", expanding_inst->fir->value, upper_imm);
                 freeNodeChildren(expanding_inst);
                 tokenize(expanded_inst, tokens);
                 parse(tokens, expanding_inst);
 
                 ASTNode *new_inst = (ASTNode *) calloc(1, sizeof(ASTNode));
-                sprintf(expanded_inst, "addi x%s, x%s, %d", expanding_inst->fir->value, expanding_inst->fir->value, lower_imm);
+                sprintf(expanded_inst, "addi %s, %s, %d", expanding_inst->fir->value, expanding_inst->fir->value, lower_imm);
                 freeNodeChildren(expanding_inst);
                 tokenize(expanded_inst, tokens);
                 parse(tokens, new_inst);
@@ -456,7 +425,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         }
         case MV:
         {
-            sprintf(expanded_inst, "addi x%s, x%s, 0", expanding_inst->fir->value, expanding_inst->sec->value);
+            sprintf(expanded_inst, "addi %s, %s, 0", expanding_inst->fir->value, expanding_inst->sec->value);
             freeNodeChildren(expanding_inst);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
