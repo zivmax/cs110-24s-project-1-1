@@ -90,7 +90,7 @@ void process_line(char *line)
     printf("\n");
     
     free(tokens);
-    freeAST(&ast_root);
+    free_AST(&ast_root);
 }
 
 int main(int argc, char *argv[])

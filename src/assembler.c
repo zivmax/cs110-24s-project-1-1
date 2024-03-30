@@ -28,7 +28,7 @@ int assembler(FILE *input_file, FILE *output_file)
 
         // Cleanup
         free(tokens);
-        freeAST(&ast_root);
+        free_AST(&ast_root);
     }
     return 0;
 }

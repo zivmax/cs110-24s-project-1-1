@@ -11,7 +11,7 @@
  * Frees the children of an ASTNode.
  *
  * This function frees the memory allocated for the children of the given ASTNode.
- * It iterates through the first four children of the node and calls the `freeAST` function
+ * It iterates through the first four children of the node and calls the `free_AST` function
  * to free each child if it is not NULL.
  *
  * @param node The ASTNode whose children need to be freed.
@@ -23,16 +23,11 @@ void freeNodeChildren(ASTNode *node)
     ASTNode **tricky_ptr = &(node->fir);
     for (size_t i = 0; i < 4; ++i)
     {
-        if (tricky_ptr[i] != NULL) { freeAST(&tricky_ptr[i]); }
+        if (tricky_ptr[i] != NULL) { free_AST(&tricky_ptr[i]); }
     }
 }
 
-/**
- * Frees the memory allocated for an Abstract Syntax Tree (AST) node and its child nodes.
- *
- * @param node The pointer to the ASTNode to free.
- */
-void freeAST(ASTNode **node)
+void free_AST(ASTNode **node)
 {
     if (node == NULL) { return; }
 
@@ -188,14 +183,6 @@ static TokenType determine_token_type(Token tok)
     else { return TOKEN_UNKNOWN; }
 }
 
-
-/**
- * Tokenizes a given line of text and stores the tokens in an array of Token structures.
- *
- * @param line The line of text to be tokenized.
- * @param toks The array of Token structures to store the tokens.
- * @return The number of tokens found in the line.
- */
 size_t tokenize(char *line, Token *toks)
 {
     if (!toks || !line)
@@ -554,6 +541,13 @@ size_t parse(Token *tokens, ASTNode *inst_ast)
 
 // Begin Encoding Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+machineCode encode_R(ASTNode *inst_node);
+machineCode encode_I(ASTNode *inst_node);
+machineCode encode_S(ASTNode *inst_node);
+machineCode encode_SB(ASTNode *inst_node);
+machineCode encode_U(ASTNode *inst_node);
+machineCode encode_UJ(ASTNode *inst_node);
+
 static size_t encodeAST(ASTNode *ast_root, machineCode **codes, size_t code_count)
 {
     if (ast_root == NULL) { exit(EXIT_FAILURE); }
@@ -611,19 +605,7 @@ size_t encode(ASTNode *ast_root, machineCode **codes) { return encodeAST(ast_roo
 
 // Begin Printing Utility Functions (!!!DON'T TOUCH!!!)
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-/**
- * Writes the hexadecimal representation of the given code to the specified file.
- *
- * @param file_ The file to write the code to.
- * @param code The code to be written.
- */
 void dump_code(FILE *file_, uint32_t code) { fprintf(file_, "0x%.8X\n", code); }
-
-/**
- * Writes an error message indicating an assembling error to the specified file.
- *
- * @param file_ The file to write the error message to.
- */
 void dump_error_information(FILE *file_) { fprintf(file_, "Assembling Error\n"); }
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 // End Printing Utility Functions (!!!DON'T TOUCH!!!)

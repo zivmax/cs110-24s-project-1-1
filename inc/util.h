@@ -88,19 +88,6 @@ typedef struct
         char text[16]; // Assuming no token is longer than 63 characters
 } Token;
 
-
-/**
- * Tokenizes a given line of text.
- *
- * This function takes a line of text as input and tokenizes it into individual tokens.
- * The tokens are stored in the provided `toks` array.
- *
- * @param line The line of text to be tokenized.
- * @param toks An array of `Token` structures to store the tokens.
- * @return The number of tokens found in the line.
- */
-size_t tokenize(char *line, Token *toks);
-
 // AST Node types
 typedef enum {
     NODE_UNKNOWN,
@@ -128,26 +115,60 @@ typedef struct ASTNode
         struct ASTNode *relay; // For pseudo instructions
 } ASTNode;
 
-void freeAST(ASTNode **node);
 
 typedef uint32_t machineCode;
+/**
+ * Tokenizes a given line of text.
+ *
+ * This function takes a line of text as input and tokenizes it into individual tokens.
+ * The tokens are stored in the provided `toks` array.
+ *
+ * @param line The line of text to be tokenized.
+ * @param toks An array of `Token` structures to store the tokens.
+ * @return The number of tokens found in the line.
+ */
+size_t tokenize(char *line, Token *toks);
 
-// Function to parse tokens and construct the AST
+
+/**
+ * Parses an array of tokens and constructs an abstract syntax tree (AST).
+ *
+ * @param tokens The array of tokens to be parsed.
+ * @param ast_root A pointer to the root of the AST.
+ * @return The size of the parsed tokens.
+ */
 size_t parse(Token *tokens, ASTNode *ast_root);
 
-// Function to encode an AST into machine codes
+/**
+ * Encodes the given AST (Abstract Syntax Tree) into machine code.
+ *
+ * @param ast_root The root node of the AST.
+ * @param codes    A pointer to the machineCode struct that will store the encoded machine code.
+ *
+ * @return The size of the encoded machine code in bytes.
+ */
 size_t encode(ASTNode *ast_root, machineCode **codes);
 
-// Helper functions for encoding different types of instructions
-machineCode encode_R(ASTNode *inst_node);
-machineCode encode_I(ASTNode *inst_node);
-machineCode encode_S(ASTNode *inst_node);
-machineCode encode_SB(ASTNode *inst_node);
-machineCode encode_U(ASTNode *inst_node);
-machineCode encode_UJ(ASTNode *inst_node);
+/**
+ * Frees the memory allocated for an Abstract Syntax Tree (AST) node and its children.
+ *
+ * @param node A pointer to a pointer to the AST node to be freed.
+ */
+void free_AST(ASTNode **node);
 
+/**
+ * Writes the hexadecimal representation of the given code to the specified file.
+ *
+ * @param file_ The file to write the code to.
+ * @param code The code to be written.
+ */
 void dump_code(FILE *file_, uint32_t code);
 
+/**
+ * Writes an error message indicating an assembling error to the specified file.
+ *
+ * @param file_ The file to write the error message to.
+ */
 void dump_error_information(FILE *file_);
 
 #endif
