@@ -509,12 +509,40 @@ size_t parse(Token *tokens, ASTNode *inst_ast)
 
 // Begin Encoding Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-machineCode encode_R(ASTNode *inst_node);
-machineCode encode_I(ASTNode *inst_node);
-machineCode encode_S(ASTNode *inst_node);
-machineCode encode_SB(ASTNode *inst_node);
-machineCode encode_U(ASTNode *inst_node);
-machineCode encode_UJ(ASTNode *inst_node);
+static size_t encodeRegister(const ASTNode *reg_node)
+{
+    if (reg_node == NULL || reg_node->type != NODE_REG) { exit(EXIT_FAILURE); }
+
+    // Check if the register token is in the format 'xN' where N is a digit
+    if (reg_node->value[0] == 'x' && isdigit(reg_node->value[1]))
+    {
+        // Convert the digit after 'x' to an integer
+        return atoi(reg_node->value + 1);
+    }
+
+    // Conversion for ABI names
+    size_t abi_names_count = sizeof(ABI) / sizeof(ABI[0]);
+
+    // Iterate through the ABI names array
+    for (size_t reg_num = 0; reg_num < abi_names_count; ++reg_num)
+    {
+        // Check if the register token matches an ABI name
+        if (strcmp(reg_node->value, ABI[reg_num]) == 0)
+        {
+            return reg_num;
+        }
+    }
+
+    return 32; // Invalid register
+}
+
+static size_t encodeImmediate(const ASTNode *imme_node)
+{
+    if (imme_node == NULL || imme_node->type != NODE_IMME) { exit(EXIT_FAILURE); }
+    // Convert the value to an integer
+    return atoi(imme_node->value);
+}
+
 
 static size_t encodeAST(ASTNode *ast_root, machineCode **codes, size_t code_count)
 {
