@@ -405,6 +405,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         case BEQZ:
         {
             sprintf(expanded_inst, "beq x%s, x0, %s", expanding_inst->fir->value, expanding_inst->sec->value);
+            freeNodeChildren(expanding_inst);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
@@ -412,6 +413,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         case BNEZ:
         {
             sprintf(expanded_inst, "bne x%s, x0, %s", expanding_inst->fir->value, expanding_inst->sec->value);
+            freeNodeChildren(expanding_inst);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
@@ -419,6 +421,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         case J:
         {
             sprintf(expanded_inst, "jal ra %s", expanding_inst->fir->value);
+            freeNodeChildren(expanding_inst);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
@@ -426,6 +429,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         case JR:
         {
             sprintf(expanded_inst, "jalr ra x%s 0", expanding_inst->fir->value);
+            freeNodeChildren(expanding_inst);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
@@ -458,6 +462,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         case MV:
         {
             sprintf(expanded_inst, "addi x%s, x%s, 0", expanding_inst->fir->value, expanding_inst->sec->value);
+            freeNodeChildren(expanding_inst);
             tokenize(expanded_inst, tokens);
             parse(tokens, expanding_inst);
             break;
