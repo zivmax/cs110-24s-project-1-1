@@ -528,11 +528,13 @@ void freeAST(ASTNode **node)
     if (node == NULL)
         return;
 
+    // Pointing to the first node inside the struct
+    ASTNode **tricky_ptr = &((*node)->fir);
     // Recursively free the child nodes
-    if ((*node)->fir != NULL) { freeAST(&(*node)->fir); }
-    if ((*node)->sec != NULL) { freeAST(&(*node)->sec); }
-    if ((*node)->thi != NULL) { freeAST(&(*node)->thi); }
-    if ((*node)->relay != NULL) { freeAST(&(*node)->relay); }
+    for (size_t i = 0; i < 4; ++i)
+    {
+        if (tricky_ptr[i] != NULL) { freeAST(&tricky_ptr[i]); }
+    }
 
     // Free the current node
     free(*node);
