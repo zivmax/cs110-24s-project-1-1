@@ -341,19 +341,17 @@ static void parseAddressing(Token *addr_tok, ASTNode *addr_node)
     addr_node->fir = (ASTNode *) calloc(1, sizeof(ASTNode));
     addr_node->sec = (ASTNode *) calloc(1, sizeof(ASTNode));
 
-    Token *imme_tok = (Token *) calloc(1, sizeof(Token));
-    Token *reg_tok = (Token *) calloc(1, sizeof(Token));
+    Token *temp_toks = (Token *) calloc(2, sizeof(Token)); // 0th: imme; 1th: reg;
 
-    imme_tok->type = TOKEN_IMME;
-    reg_tok->type = TOKEN_REG;
-    strcpy(imme_tok->text, strtok(addr_tok->text, "()"));
-    strcpy(reg_tok->text, strtok(NULL, "()"));
+    temp_toks[0].type = TOKEN_IMME;
+    temp_toks[1].type = TOKEN_REG;
+    strcpy(temp_toks[0].text, strtok(addr_tok->text, "()"));
+    strcpy(temp_toks[1].text, strtok(NULL, "()"));
 
-    parseImmediate(imme_tok, addr_node->fir);
-    parseRegister(reg_tok, addr_node->sec);
+    parseImmediate(&temp_toks[0], addr_node->fir);
+    parseRegister(&temp_toks[1], addr_node->sec);
 
-    free(imme_tok);
-    free(reg_tok);
+    free(temp_toks);
 }
 
 /**
