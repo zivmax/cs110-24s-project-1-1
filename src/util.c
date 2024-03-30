@@ -442,6 +442,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
             if (upper_imm == 0)
             {
                 sprintf(expanded_inst, "addi x%s, x%s, %d", expanding_inst->fir->value, expanding_inst->fir->value, lower_imm);
+                freeNodeChildren(expanding_inst);
                 tokenize(expanded_inst, tokens);
                 parse(tokens, expanding_inst);
             }
@@ -453,6 +454,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
 
                 ASTNode *new_inst = (ASTNode *) calloc(1, sizeof(ASTNode));
                 sprintf(expanded_inst, "addi x%s, x%s, %d", expanding_inst->fir->value, expanding_inst->fir->value, lower_imm);
+                freeNodeChildren(expanding_inst);
                 tokenize(expanded_inst, tokens);
                 parse(tokens, new_inst);
                 expanding_inst->relay = new_inst;
