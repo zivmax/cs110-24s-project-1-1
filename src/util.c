@@ -443,6 +443,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
             else
             {
                 sprintf(expanded_inst, "lui x%s, %d", expanding_inst->fir->value, upper_imm);
+                freeNodeChildren(expanding_inst);
                 tokenize(expanded_inst, tokens);
                 parse(tokens, expanding_inst);
 
