@@ -14,7 +14,7 @@ int assembler(FILE *input_file, FILE *output_file)
         if (tokenize(line, tokens) && parse(tokens, ast_root))
         {
             machineCode *machine_codes = NULL;
-            size_t code_num = encode_AST(ast_root, &machine_codes);
+            size_t code_num = encode(ast_root, &machine_codes);
             for (size_t i = 0; i < code_num; i++)
             {
                 fprintf(output_file, "%08x\n", machine_codes[i]);
