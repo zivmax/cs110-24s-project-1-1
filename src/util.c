@@ -522,7 +522,7 @@ size_t parse(Token *tokens, ASTNode *inst_ast)
     ASTNode **tricky_ptr = &(inst_ast->fir);
 
     // Parse the rest of the tokens into AST Nodes
-    for (size_t i = 0; i < 3 && tokens[i].type != TOKEN_UNKNOWN; ++i)
+    for (size_t i = 0; i < 3 && tokens[i + 1].type != TOKEN_UNKNOWN; ++i)
     {
         tricky_ptr[i] = (ASTNode *) calloc(1, sizeof(ASTNode));
         parseToken(&tokens[i + 1], tricky_ptr[i]);
