@@ -11,7 +11,7 @@ int assembler(FILE *input_file, FILE *output_file)
         Token *tokens = (Token *) calloc(4, sizeof(Token));
         ASTNode *ast_root = (ASTNode *) calloc(1, sizeof(ASTNode));
 
-        if (tokenize(line, tokens) != -1 && parse(tokens, ast_root) != -1)
+        if (tokenize(line, tokens) && parse(tokens, ast_root))
         {
             machineCode *machine_codes = (machineCode *) calloc(1, sizeof(machineCode));
             size_t code_num = encode_AST(ast_root, machine_codes);

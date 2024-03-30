@@ -99,7 +99,7 @@ typedef struct
  * @param toks An array of `Token` structures to store the tokens.
  * @return The number of tokens found in the line.
  */
-int tokenize(char *line, Token *toks);
+size_t tokenize(char *line, Token *toks);
 
 // AST Node types
 typedef enum {
@@ -133,10 +133,10 @@ void freeAST(ASTNode **node);
 typedef uint32_t machineCode;
 
 // Function to parse tokens and construct the AST
-int parse(Token *tokens, ASTNode *ast_root);
+size_t parse(Token *tokens, ASTNode *ast_root);
 
 // Function to encode an AST into machine codes
-int encode_AST(ASTNode *ast_root, machineCode *machine_codes);
+size_t encode_AST(ASTNode *ast_root, machineCode *machine_codes);
 
 // Helper functions for encoding different types of instructions
 machineCode encode_R(ASTNode *instruction_node);

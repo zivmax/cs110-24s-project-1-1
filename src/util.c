@@ -6,7 +6,6 @@
 #include <string.h>
 
 
-
 // Begin Tokenization Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -165,7 +164,7 @@ static TokenType determine_token_type(Token tok)
 }
 
 
-int tokenize(char *line, Token *toks)
+size_t tokenize(char *line, Token *toks)
 {
     if (!toks || !line)
     {
@@ -173,19 +172,19 @@ int tokenize(char *line, Token *toks)
         exit(EXIT_FAILURE);
     }
 
-    int tok_count = 0;
+    size_t tok_count = 0;
     char delim[] = " ,\n";
     char *tok_str = strtok(line, delim);
     Token tok_temp;
     while (tok_str != NULL)
     {
-        if (tok_count == 4) { return -1; } // Too many tokens.
+        if (tok_count == 4) { return 0; } // Too many tokens.
 
         strncpy(tok_temp.text, tok_str, sizeof(tok_temp.text) - 1);
         tok_temp.text[sizeof(tok_temp.text) - 1] = '\0'; // Ensure null-termination
         tok_temp.type = determine_token_type(tok_temp);
 
-        if (tok_temp.type == TOKEN_UNKNOWN) { return -1; } // Unknown Token detected.
+        if (tok_temp.type == TOKEN_UNKNOWN) { return 0; } // Unknown Token detected.
 
         toks[tok_count] = tok_temp;
 
@@ -198,7 +197,6 @@ int tokenize(char *line, Token *toks)
 
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 // End Tokenization Utility Functions
-
 
 
 // Begin Parsing Utility Functions
@@ -271,7 +269,7 @@ static void parseRegister(Token *reg_tok, ASTNode *reg_node)
 {
     // Check if the register token is empty
     if (*(reg_tok->text) == '\0') { exit(EXIT_FAILURE); }
-    
+
     // Check if the token type is a register
     if (reg_tok->type != TOKEN_REGISTER) { exit(EXIT_FAILURE); }
 
@@ -286,7 +284,7 @@ static void parseRegister(Token *reg_tok, ASTNode *reg_node)
     {
         // Convert the digit after 'x' to an integer
         int reg_num = atoi(reg_tok->text + 1);
-        
+
         // Check if the register number is within the valid range (0-31)
         if (reg_num >= 0 && reg_num <= 31)
         {
@@ -390,7 +388,7 @@ static void parseToken(Token *tok, ASTNode *node)
 
 /**
  * Expands a pseudo instruction into its corresponding assembly instructions.
- * 
+ *
  * @param expanding_inst The ASTNode representing the pseudo instruction to expand.
  */
 static void expandPseudoInstruction(ASTNode *expanding_inst)
@@ -480,14 +478,46 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
     free(tokens);
 }
 
+static bool syntaxCheck(ASTNode *inst_ast)
+{
+    if (inst_ast == NULL) { exit(EXIT_FAILURE); }
+
+    switch (inst_ast->type)
+    {
+        case NODE_INSTRUCTION_R:
+        case NODE_INSTRUCTION_SB:
+        {
+            if (inst_ast->fir == NULL || inst_ast->sec == NULL || inst_ast->thi == NULL) { return false; }
+            break;
+        }
+        case NODE_INSTRUCTION_I:
+        case NODE_INSTRUCTION_S:
+        {
+            if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
+            if (inst_ast->sec->type != NODE_ADDRESSING && inst_ast->thi == NULL) { return false; }
+            break;
+        }
+        case NODE_INSTRUCTION_U:
+        case NODE_INSTRUCTION_UJ:
+        {
+            if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
+            break;
+        }
+        default:
+            return false;
+    }
+
+    return true;
+}
+
 /**
  * Parses the given tokens into an Abstract Syntax Tree (AST) representation of an instruction.
- * 
+ *
  * @param tokens The array of tokens to parse.
  * @param inst_ast The ASTNode representing the instruction.
  * @return 0 if successful, -1 otherwise.
  */
-int parse(Token *tokens, ASTNode *inst_ast)
+size_t parse(Token *tokens, ASTNode *inst_ast)
 {
     // Copy the instruction into the root node value
     parseInstruction(&tokens[0], inst_ast);
@@ -506,12 +536,12 @@ int parse(Token *tokens, ASTNode *inst_ast)
     {
         expandPseudoInstruction(inst_ast);
     }
-    return 0;
+    return (size_t) syntaxCheck(inst_ast);
 }
 
 /**
  * Frees the memory allocated for an Abstract Syntax Tree (AST) node and its child nodes.
- * 
+ *
  * @param node The pointer to the ASTNode to free.
  */
 void freeAST(ASTNode **node)
@@ -534,12 +564,10 @@ void freeAST(ASTNode **node)
 // End Parsing Utility Functions
 
 
-
 // Begin Encoding Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 // End Encoding Utility Functions
-
 
 
 // Begin Printing Utility Functions (!!!DON'T TOUCH!!!)
