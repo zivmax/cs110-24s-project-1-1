@@ -543,47 +543,70 @@ static size_t encodeImmediate(const ASTNode *imme_node)
     return atoi(imme_node->value);
 }
 
+static machineCode encode_R(const ASTNode *inst_node)
+{
+    return encodeRegister(inst_node->fir);
+}
+static machineCode encode_I(const ASTNode *inst_node)
+{
+    return encodeImmediate(inst_node->fir);
+}
+static machineCode encode_S(const ASTNode *inst_node)
+{
+    return (machineCode) inst_node->type;
+}
+static machineCode encode_SB(const ASTNode *inst_node)
+{
+    return (machineCode) inst_node->type;
+}
+static machineCode encode_U(const ASTNode *inst_node)
+{
+    return (machineCode) inst_node->type;
+}
+static machineCode encode_UJ(const ASTNode *inst_node)
+{
+    return (machineCode) inst_node->type;
+}
+
+static size_t encodeInstruction(const ASTNode *inst_node)
+{
+    if (inst_node == NULL) { exit(EXIT_FAILURE); }
+
+    machineCode code = 0;
+    switch (inst_node->type)
+    {
+        case NODE_INST_R:
+            code = encode_R(inst_node);
+            break;
+        case NODE_INST_I:
+            code = encode_I(inst_node);
+            break;
+        case NODE_INST_S:
+            code = encode_S(inst_node);
+            break;
+        case NODE_INST_SB:
+            code = encode_SB(inst_node);
+            break;
+        case NODE_INST_U:
+            code = encode_U(inst_node);
+            break;
+        case NODE_INST_UJ:
+            code = encode_UJ(inst_node);
+            break;
+        default:
+            break;
+    }
+    return code;
+}
+
 
 static size_t encodeAST(ASTNode *ast_root, machineCode **codes, size_t code_count)
 {
     if (ast_root == NULL) { exit(EXIT_FAILURE); }
 
     *codes = (machineCode *) realloc(*codes, (code_count + 1) * sizeof(machineCode));
-    switch (ast_root->type)
-    {
-        case NODE_INST_R:
-        {
-            *codes[code_count] = encode_R(ast_root);
-            break;
-        }
-        case NODE_INST_I:
-        {
-            *codes[code_count] = encode_I(ast_root);
-            break;
-        }
-        case NODE_INST_S:
-        {
-            *codes[code_count] = encode_S(ast_root);
-            break;
-        }
-        case NODE_INST_SB:
-        {
-            *codes[code_count] = encode_SB(ast_root);
-            break;
-        }
-        case NODE_INST_U:
-        {
-            *codes[code_count] = encode_U(ast_root);
-            break;
-        }
-        case NODE_INST_UJ:
-        {
-            *codes[code_count] = encode_UJ(ast_root);
-            break;
-        }
-        default:
-            break;
-    }
+
+    *codes[code_count] = encodeInstruction(ast_root);
     code_count++;
 
     if (ast_root->relay != NULL)
