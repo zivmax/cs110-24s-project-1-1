@@ -229,34 +229,13 @@ static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
     }
 
     // Determine the instruction type by range of ID
-    if (compare_count <= AND)
-    {
-        inst_node->type = NODE_INST_R;
-    }
-    else if (compare_count <= ECALL)
-    {
-        inst_node->type = NODE_INST_I;
-    }
-    else if (compare_count <= SW)
-    {
-        inst_node->type = NODE_INST_S;
-    }
-    else if (compare_count <= AUIPC)
-    {
-        inst_node->type = NODE_INST_SB;
-    }
-    else if (compare_count <= LUI)
-    {
-        inst_node->type = NODE_INST_U;
-    }
-    else if (compare_count <= JAL)
-    {
-        inst_node->type = NODE_INST_UJ;
-    }
-    else
-    {
-        inst_node->type = NODE_INST_PSEUDO;
-    }
+    inst_node->type = (compare_count <= AND) ? NODE_INST_R :
+                      (compare_count <= ECALL) ? NODE_INST_I :
+                      (compare_count <= SW) ? NODE_INST_S :
+                      (compare_count <= AUIPC) ? NODE_INST_SB :
+                      (compare_count <= LUI) ? NODE_INST_U :
+                      (compare_count <= JAL) ? NODE_INST_UJ :
+                      NODE_INST_PSEUDO;
 }
 
 /**
