@@ -80,7 +80,7 @@ static bool isRegister(const char *str)
     {
         if (str[2] == '\0' || (isdigit(str[2]) && str[3] == '\0'))
         {
-            return true;
+            if (atoi(&str[1]) <= 31) { return true; }
         }
     }
 
