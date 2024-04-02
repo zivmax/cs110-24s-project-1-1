@@ -526,6 +526,12 @@ size_t parse(Token *tokens, ASTNode *inst_ast)
 
 // Begin Encoding Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+/**
+ * Encodes a register based on the given ASTNode.
+ *
+ * @param reg_node The ASTNode representing the register.
+ * @return The encoded register value.
+ */
 static uint16_t encodeRegister(const ASTNode *reg_node)
 {
     if (reg_node == NULL || reg_node->type != NODE_REG) { exit(EXIT_FAILURE); }
@@ -553,6 +559,12 @@ static uint16_t encodeRegister(const ASTNode *reg_node)
     return 32; // Invalid register
 }
 
+/**
+ * Encodes the immediate value of an ASTNode into an integer.
+ *
+ * @param imme_node The ASTNode containing the immediate value.
+ * @return The encoded immediate value as an integer.
+ */
 static int encodeImmediate(const ASTNode *imme_node)
 {
     if (imme_node == NULL || imme_node->type != NODE_IMME) { exit(EXIT_FAILURE); }
@@ -560,6 +572,14 @@ static int encodeImmediate(const ASTNode *imme_node)
     return atoi(imme_node->value);
 }
 
+/**
+ * Checks if a given value is present in an array.
+ *
+ * @param array The array to search in.
+ * @param size The size of the array.
+ * @param value The value to search for.
+ * @return true if the value is found in the array, false otherwise.
+ */
 static bool inArray(const size_t *array, size_t size, size_t value)
 {
     for (size_t i = 0; i < size; i++)
