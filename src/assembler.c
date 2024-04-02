@@ -15,6 +15,7 @@ int assembler(FILE *input_file, FILE *output_file)
         {
             machineCode *machine_codes = NULL;
             size_t code_num = encode(ast_root, &machine_codes);
+            if (code_num == 0) { dump_error_information(output_file); }
             for (size_t i = 0; i < code_num; i++)
             {
                 dump_code(output_file, machine_codes[i]);

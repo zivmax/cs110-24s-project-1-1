@@ -589,18 +589,18 @@ static bool inArray(const size_t *array, size_t size, size_t value)
     return false;
 }
 
-static machineCode encode_R(const ASTNode *inst_node)
+static machineCode encode_R(const ASTNode *inst_node, size_t inst_ID)
 {
+    size_t inst_inID = inst_ID - ADD;
     const uint16_t opcode = 0x33;
 
     uint16_t func3 = 0;
     uint16_t func7 = 0;
-    size_t limit = atoi(inst_node->value);
     size_t j = 0;
-    size_t spliter[7] = {3, 5, 6, 7, 9, 11, 13};
-    for (size_t i = 0; i <= limit; i++, j++)
+    size_t spliter[] = {3, 5, 6, 7, 9, 11, 13};
+    for (size_t i = 0; i <= inst_inID; i++, j++)
     {
-        if (inArray(spliter, 7, i))
+        if (inArray(spliter, sizeof(spliter) / sizeof(spliter[0]), i))
         {
             func3 += 0x1;
             j = 0;
@@ -621,25 +621,57 @@ static machineCode encode_R(const ASTNode *inst_node)
 
     return encodeRegister(inst_node->fir);
 }
-static machineCode encode_I(const ASTNode *inst_node)
+
+static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
 {
-    return encodeImmediate(inst_node->fir);
+    size_t inst_inID = inst_ID - LB;
+    // Determine the opcode by if the tree contains a ADDR node
+    uint16_t opcode = (inst_node->sec->type == NODE_ADDR) ? 0x03 : 0x13;
+    opcode = (inst_inID == 14) ? 0x67 : opcode; // Handle special case "jalr"
+    if (inst_inID == 15) { return 0x73; }       // Handle special case "ecall"
+
+    uint16_t func3 = 0;
+    if (inst_inID < 14)
+    {
+        size_t spliter[] = {1, 2, 3, 4, 5, 7};
+        for (size_t i = 0; i <= inst_inID; i++)
+        {
+            func3 += (inArray(spliter, sizeof(spliter) / sizeof(spliter[0]), i)) ? 0x1 : 0;
+        }
+    }
+
+    uint16_t rd = encodeRegister(inst_node->fir);
+    uint16_t rs1 = 0;
+    uint16_t imme = 0;
+    if (opcode == 0x03)
+    {
+        rs1 = encodeRegister(inst_node->sec->sec);
+        imme = encodeImmediate(inst_node->sec->fir);
+    }
+    else
+    {
+        rs1 = encodeRegister(inst_node->sec);
+        imme = encodeImmediate(inst_node->thi);
+    }
+
+    return (imme << 20) | (rs1 << 15) | (func3 << 12) | (rd << 7) | opcode;
 }
-static machineCode encode_S(const ASTNode *inst_node)
+
+static machineCode encode_S(const ASTNode *inst_node, size_t inst_ID)
 {
-    return (machineCode) inst_node->type;
+    return (machineCode) inst_node->type + inst_ID;
 }
-static machineCode encode_SB(const ASTNode *inst_node)
+static machineCode encode_SB(const ASTNode *inst_node, size_t inst_ID)
 {
-    return (machineCode) inst_node->type;
+    return (machineCode) inst_node->type + inst_ID;
 }
-static machineCode encode_U(const ASTNode *inst_node)
+static machineCode encode_U(const ASTNode *inst_node, size_t inst_ID)
 {
-    return (machineCode) inst_node->type;
+    return (machineCode) inst_node->type + inst_ID;
 }
-static machineCode encode_UJ(const ASTNode *inst_node)
+static machineCode encode_UJ(const ASTNode *inst_node, size_t inst_ID)
 {
-    return (machineCode) inst_node->type;
+    return (machineCode) inst_node->type + inst_ID;
 }
 
 static machineCode encodeInstruction(ASTNode *inst_node)
@@ -647,10 +679,10 @@ static machineCode encodeInstruction(ASTNode *inst_node)
     if (inst_node == NULL) { exit(EXIT_FAILURE); }
 
     // Convert instruction into the corresponding ID
-    size_t inst_id;
-    for (inst_id = 0; inst_id < sizeof(INST) / sizeof(INST[0]); ++inst_id)
+    size_t inst_ID;
+    for (inst_ID = 0; inst_ID < sizeof(INST) / sizeof(INST[0]); ++inst_ID)
     {
-        if (strcmp(inst_node->value, INST[inst_id]) == 0)
+        if (strcmp(inst_node->value, INST[inst_ID]) == 0)
         {
             break;
         }
@@ -660,28 +692,22 @@ static machineCode encodeInstruction(ASTNode *inst_node)
     switch (inst_node->type)
     {
         case NODE_INST_R:
-            sprintf(inst_node->value, "%lu", inst_id - ADD);
-            code = encode_R(inst_node);
+            code = encode_R(inst_node, inst_ID);
             break;
         case NODE_INST_I:
-            sprintf(inst_node->value, "%lu", inst_id - LB);
-            code = encode_I(inst_node);
+            code = encode_I(inst_node, inst_ID);
             break;
         case NODE_INST_S:
-            sprintf(inst_node->value, "%lu", inst_id - SB);
-            code = encode_S(inst_node);
+            code = encode_S(inst_node, inst_ID);
             break;
         case NODE_INST_SB:
-            sprintf(inst_node->value, "%lu", inst_id - BEQ);
-            code = encode_SB(inst_node);
+            code = encode_SB(inst_node, inst_ID);
             break;
         case NODE_INST_U:
-            sprintf(inst_node->value, "%lu", inst_id - AUIPC);
-            code = encode_U(inst_node);
+            code = encode_U(inst_node, inst_ID);
             break;
         case NODE_INST_UJ:
-            sprintf(inst_node->value, "%lu", inst_id - JAL);
-            code = encode_UJ(inst_node);
+            code = encode_UJ(inst_node, inst_ID);
             break;
         default:
             break;
@@ -697,6 +723,7 @@ static size_t encodeAST(ASTNode *ast_root, machineCode **codes, size_t code_coun
     *codes = (machineCode *) realloc(*codes, (code_count + 1) * sizeof(machineCode));
 
     *codes[code_count] = encodeInstruction(ast_root);
+    if (*codes[code_count] == 0) { return 0; }
     code_count++;
 
     if (ast_root->relay != NULL)
