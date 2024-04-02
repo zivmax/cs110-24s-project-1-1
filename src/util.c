@@ -413,24 +413,10 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         }
         case LI:
         {
-            uint32_t imm = atoi(expanding_inst->sec->value);
-            uint32_t upper_imm = imm >> 12;
-            uint32_t lower_imm = imm & 0xFFF;
-            // Handle special case 2048
-            if (upper_imm == 0 && lower_imm == 2048)
-            {
-                sprintf(temp_inst_str, "lui %s, 1", expanding_inst->fir->value);
-                freeNodeChildren(expanding_inst);
-                tokenize(temp_inst_str, tokens);
-                parse(tokens, expanding_inst);
-
-                ASTNode *new_inst = (ASTNode *) calloc(1, sizeof(ASTNode));
-                sprintf(temp_inst_str, "addi %s, %s, -2048", expanding_inst->fir->value, expanding_inst->fir->value);
-                tokenize(temp_inst_str, tokens);
-                parse(tokens, new_inst);
-                expanding_inst->relay = new_inst;
-            }
-            else if (upper_imm == 0)
+            int imm = atoi(expanding_inst->sec->value);
+            int lower_imm = (imm << 20) >> 20;
+            uint32_t upper_imm = (uint32_t) (((imm - lower_imm) >> 12) << 12) >> 12;
+            if (upper_imm == 0)
             {
                 sprintf(temp_inst_str, "addi %s, %s, %d", expanding_inst->fir->value, "zero", lower_imm);
                 freeNodeChildren(expanding_inst);
@@ -744,7 +730,7 @@ static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
     bool is_shift_inst = (inst_ID == SLLI || inst_ID == SRLI || inst_ID == SRAI);
     if (is_shift_inst)
     {
-        if (!(0 < imme || imme <= 31)) { return 0; }
+        if (!(0 < imme && imme <= 31)) { return 0; }
     }
     else
     {
