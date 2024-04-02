@@ -413,9 +413,9 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         }
         case LI:
         {
-            int imm = atoi(expanding_inst->sec->value);
-            int upper_imm = imm >> 12;
-            int lower_imm = imm & 0xFFF;
+            uint32_t imm = atoi(expanding_inst->sec->value);
+            uint32_t upper_imm = imm >> 12;
+            uint32_t lower_imm = imm & 0xFFF;
             // Handle special case 2048
             if (upper_imm == 0 && lower_imm == 2048)
             {
@@ -610,28 +610,28 @@ static bool inArray(const size_t *array, size_t size, size_t value)
     return false;
 }
 
-static bool immeIsOverflow(const uint32_t imme, const size_t size)
-{
-    // First, check if the size is valid. If size is 32, no overflow is possible in a uint32_t.
-    if (size >= 32) { return false; }
+// static bool immeIsOverflow(const int imme, const size_t size)
+// {
+//     // First, check if the size is valid. If size is 32, no overflow is possible in a uint32_t.
+//     if (size >= 32) { return false; }
 
-    // Create a mask for the bits we're interested in. For example, if size is 12,
-    // mask would be 0xFFFFF000, which covers the top 20 bits of a 32-bit integer.
-    uint32_t mask = ~((1UL << size) - 1);
+//     // Create a mask for the bits we're interested in. For example, if size is 12,
+//     // mask would be 0xFFFFF000, which covers the top 20 bits of a 32-bit integer.
+//     uint32_t mask = ~((1UL << size) - 1);
 
-    if ((imme & (1UL << (size - 1))) == 0)
-    {
-        // For positive numbers, simply check if any bits beyond 'size' are set.
-        return (imme & mask) != 0;
-    }
-    else
-    {
-        // For negative numbers, we need to ensure all bits beyond 'size' are set,
-        // due to sign extension. If not, it's an overflow.
-        // We invert both the number and the mask to check if any bits are not set.
-        return (~imme & mask) != 0;
-    }
-}
+//     if ((imme & (1UL << (size - 1))) == 0)
+//     {
+//         // For positive numbers, simply check if any bits beyond 'size' are set.
+//         return (imme & mask) != 0;
+//     }
+//     else
+//     {
+//         // For negative numbers, we need to ensure all bits beyond 'size' are set,
+//         // due to sign extension. If not, it's an overflow.
+//         // We invert both the number and the mask to check if any bits are not set.
+//         return (~imme & mask) != 0;
+//     }
+// }
 
 static machineCode encode_R(const ASTNode *inst_node, size_t inst_ID)
 {
@@ -696,7 +696,7 @@ static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
 
     uint16_t rd = encodeRegister(inst_node->fir);
     uint16_t rs1 = 0;
-    uint32_t imme = 0;
+    int imme = 0;
     if (opcode == 0x03)
     {
         rs1 = encodeRegister(inst_node->sec->sec);
@@ -707,7 +707,15 @@ static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
         rs1 = encodeRegister(inst_node->sec);
         imme = encodeImmediate(inst_node->thi);
     }
-    if (immeIsOverflow(imme, 12)) { return 0; }
+    bool is_shift_inst = (inst_ID == SLLI || inst_ID == SRLI || inst_ID == SRAI);
+    if (is_shift_inst)
+    {
+        if (!(0 < imme || imme <= 31)) { return 0; }
+    }
+    else
+    {
+        if (!(-2048 <= imme && imme <= 2047)) { return 0; }
+    }
 
     return (func7 << 25) | (imme << 20) | (rs1 << 15) | (func3 << 12) | (rd << 7) | opcode;
 }
@@ -724,8 +732,8 @@ static machineCode encode_S(const ASTNode *inst_node, size_t inst_ID)
 
     uint16_t rs2 = encodeRegister(inst_node->fir);
     uint16_t rs1 = encodeRegister(inst_node->sec->sec);
-    uint32_t imme = encodeImmediate(inst_node->sec->fir);
-    if (immeIsOverflow(imme, 12)) { return 0; }
+    int imme = encodeImmediate(inst_node->sec->fir);
+    if (!(-2048 <= imme && imme <= 2047)) { return 0; }
     uint16_t imm_11_5 = (imme >> 5);
     uint16_t imm_4_0 = imme & 0x1F;
 
@@ -748,8 +756,8 @@ static machineCode encode_SB(const ASTNode *inst_node, size_t inst_ID)
 
     uint16_t rs1 = encodeRegister(inst_node->fir);
     uint16_t rs2 = encodeRegister(inst_node->sec);
-    uint32_t imme = encodeImmediate(inst_node->thi);
-    if (immeIsOverflow(imme, 12)) { return 0; }
+    int imme = encodeImmediate(inst_node->thi);
+    if (!(-4096 <= imme && imme <= 4095)) { return 0; }
     uint16_t imm_12 = (imme >> 12);
     uint16_t imm_10_5 = (imme >> 5) & 0x3F;
     uint16_t imm_4_1 = (imme & (0xF << 1)) >> 1;
@@ -766,8 +774,8 @@ static machineCode encode_U(const ASTNode *inst_node, size_t inst_ID)
     uint16_t opcode = (inst_inID == 0) ? 0x17 : 0x37;
 
     uint16_t rd = encodeRegister(inst_node->fir);
-    uint32_t imme = encodeImmediate(inst_node->sec);
-    if (immeIsOverflow(imme, 20)) { return 0; }
+    int imme = encodeImmediate(inst_node->sec);
+    if (!(0 <= imme && imme <= 1048575)) { return 0; }
 
     return (imme << 12) | (rd << 7) | opcode;
 }
@@ -779,8 +787,8 @@ static machineCode encode_UJ(const ASTNode *inst_node, size_t inst_ID)
     uint16_t opcode = (inst_inID == 0) ? 0x6f : 0;
 
     uint16_t rd = encodeRegister(inst_node->fir);
-    uint32_t imme = encodeImmediate(inst_node->sec);
-    if (immeIsOverflow(imme, 20)) { return 0; }
+    int imme = encodeImmediate(inst_node->sec);
+    if (!(-1048575 <= imme && imme <= 1048575)) { return 0; }
     uint16_t imm_20 = (imme >> 20);
     uint16_t imm_10_1 = (imme >> 1) & 0x3FF;
     uint16_t imm_11 = (imme >> 11) & 0x1;
