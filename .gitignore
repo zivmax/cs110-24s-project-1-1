@@ -3,8 +3,8 @@ cmake-build-*/
 build/*
 .vscode/
 main
-test/parse_test
-test/tokenize_test
+test/unit_test/parse_test
+test/unit_test/tokenize_test
 output.txt
 
 ### C template
