@@ -13,14 +13,13 @@ static const char *ABI[] = {
     "t3", "t4", "t5", "t6"};
 
 static const char *INST[] = {
-    "add", "mul", "sub", "sll", "mulh", "slt", "sltu", "xor", "div", "srl", "sra", "or", "rem", "and",
+    "add", "mul", "sub", "sll", "mulh", "slt", "sltu", "xor", "div", "srl", "divu", "sra", "or", "rem", "and",
     "lb", "lh", "lw", "lbu", "lhu", "addi", "slli", "slti", "sltiu", "xori", "srli", "srai", "ori",
     "andi", "jalr", "ecall", "sb", "sh", "sw", "beq", "bne", "blt", "bge", "bltu", "bgeu", "auipc",
     "lui", "jal", "beqz", "bnez", "j", "jr", "li", "mv"};
 
 static const char *PSEUDO_INST[] = {
     "beqz", "bnez", "j", "jr", "li", "mv"};
-
 
 // Begin Memory Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -638,7 +637,7 @@ static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
 
     size_t inst_inID = inst_ID - LB;
     // Determine the opcode by if the tree contains a ADDR node
-    if (inst_ID == ECALL) { return 0x73; }      // Handle special case "ecall"
+    if (inst_ID == ECALL) { return 0x73; } // Handle special case "ecall"
     uint16_t opcode = (inst_node->sec->type == NODE_ADDR) ? 0x03 : 0x13;
     opcode = (inst_ID == JALR) ? 0x67 : opcode; // Handle special case "jalr"
 
@@ -737,7 +736,7 @@ static machineCode encode_UJ(const ASTNode *inst_node, size_t inst_ID)
 {
     if (inst_node == NULL || inst_node->type != NODE_INST_UJ) { exit(EXIT_FAILURE); }
     size_t inst_inID = inst_ID - JAL;
-    uint16_t opcode = (inst_inID == 0) ? 0x6f: 0;
+    uint16_t opcode = (inst_inID == 0) ? 0x6f : 0;
 
     uint16_t rd = encodeRegister(inst_node->fir);
     uint16_t imme = encodeImmediate(inst_node->sec);
