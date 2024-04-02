@@ -418,7 +418,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
             uint32_t lower_imm = imm & 0xFFF;
             if (upper_imm == 0)
             {
-                sprintf(temp_inst_str, "addi %s, %s, %d", expanding_inst->fir->value, expanding_inst->fir->value, lower_imm);
+                sprintf(temp_inst_str, "addi %s, %s, %d", expanding_inst->fir->value, "zero", lower_imm);
                 freeNodeChildren(expanding_inst);
                 tokenize(temp_inst_str, tokens);
                 parse(tokens, expanding_inst);
