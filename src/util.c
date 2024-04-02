@@ -494,17 +494,20 @@ static bool syntaxCheck(const ASTNode *inst_ast)
                 if (inst_ast->fir != NULL || inst_ast->sec != NULL || inst_ast->thi != NULL) { return false; }
             }
             else if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
-            else if (inst_ast->fir->type != NODE_REG)
+            else if (inst_ast->fir->type != NODE_REG && inst_ast->sec->type != NODE_ADDR)
             {
                 return false;
             }
-            else if (inst_ast->thi == NULL && inst_ast->sec->type != NODE_ADDR)
+            else
             {
-                return false;
-            }
-            else if (inst_ast->sec->type == NODE_REG && inst_ast->thi->type != NODE_IMME)
-            {
-                return false;
+                if (inst_ast->sec->type == NODE_ADDR)
+                {
+                    if (inst_ast->thi != NULL) { return false; }
+                }
+                else if (inst_ast->sec->type == NODE_REG && inst_ast->thi->type != NODE_IMME)
+                {
+                    return false;
+                }
             }
             break;
         }
@@ -542,6 +545,7 @@ static bool syntaxCheck(const ASTNode *inst_ast)
 
     return true;
 }
+
 
 /**
  * Parses the given tokens into an Abstract Syntax Tree (AST) representation of an instruction.
