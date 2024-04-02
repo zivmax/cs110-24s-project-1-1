@@ -794,8 +794,8 @@ static size_t encodeAST(ASTNode *ast_root, machineCode **codes, size_t code_coun
 
     *codes = (machineCode *) realloc(*codes, (code_count + 1) * sizeof(machineCode));
 
-    *codes[code_count] = encodeInstruction(ast_root);
-    if (*codes[code_count] == 0) { return 0; }
+    (*codes)[code_count] = encodeInstruction(ast_root);
+    if ((*codes)[code_count] == 0) { return 0; }
     code_count++;
 
     if (ast_root->relay != NULL)
