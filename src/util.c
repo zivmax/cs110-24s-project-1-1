@@ -610,6 +610,8 @@ static bool inArray(const size_t *array, size_t size, size_t value)
     return false;
 }
 
+static bool immeIsOverflow(const uint32_t imme, const size_t size) { return imme > (1U << size) - 1; }
+
 static machineCode encode_R(const ASTNode *inst_node, size_t inst_ID)
 {
     if (inst_node == NULL || inst_node->type != NODE_INST_R) { exit(EXIT_FAILURE); }
@@ -684,6 +686,7 @@ static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
         rs1 = encodeRegister(inst_node->sec);
         imme = encodeImmediate(inst_node->thi);
     }
+    if (immeIsOverflow(imme, 12)) { return 0; }
 
     return (func7 << 25) | (imme << 20) | (rs1 << 15) | (func3 << 12) | (rd << 7) | opcode;
 }
@@ -701,6 +704,7 @@ static machineCode encode_S(const ASTNode *inst_node, size_t inst_ID)
     uint16_t rs2 = encodeRegister(inst_node->fir);
     uint16_t rs1 = encodeRegister(inst_node->sec->sec);
     uint16_t imme = encodeImmediate(inst_node->sec->fir);
+    if (immeIsOverflow(imme, 12)) { return 0; }
     uint16_t imm_11_5 = (imme >> 5);
     uint16_t imm_4_0 = imme & 0x1F;
 
@@ -724,6 +728,7 @@ static machineCode encode_SB(const ASTNode *inst_node, size_t inst_ID)
     uint16_t rs1 = encodeRegister(inst_node->fir);
     uint16_t rs2 = encodeRegister(inst_node->sec);
     uint16_t imme = encodeImmediate(inst_node->thi);
+    if (immeIsOverflow(imme, 12)) { return 0; }
     uint16_t imm_12 = (imme >> 12);
     uint16_t imm_10_5 = (imme >> 5) & 0x3F;
     uint16_t imm_4_1 = (imme & (0xF << 1)) >> 1;
@@ -741,6 +746,7 @@ static machineCode encode_U(const ASTNode *inst_node, size_t inst_ID)
 
     uint16_t rd = encodeRegister(inst_node->fir);
     uint32_t imme = encodeImmediate(inst_node->sec);
+    if (immeIsOverflow(imme, 12)) { return 0; }
 
     return (imme << 12) | (rd << 7) | opcode;
 }
@@ -753,6 +759,7 @@ static machineCode encode_UJ(const ASTNode *inst_node, size_t inst_ID)
 
     uint16_t rd = encodeRegister(inst_node->fir);
     uint16_t imme = encodeImmediate(inst_node->sec);
+    if (immeIsOverflow(imme, 20)) { return 0; }
     uint16_t imm_20 = (imme >> 20);
     uint16_t imm_10_1 = (imme >> 1) & 0x3FF;
     uint16_t imm_11 = (imme >> 11) & 0x1;
