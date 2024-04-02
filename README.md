@@ -1,15 +1,15 @@
+
 # Project 1.1: A RISC-V Assembler (Individual Project)
 
 [Computer Architecture I](https://toast-lab.sist.shanghaitech.edu.cn/courses/CS110@ShanghaiTech/Spring-2024/index.html) [ShanghaiTech University](https://www.shanghaitech.edu.cn/)
 
   
 
-Project 1.1
+
 
   
 
-### IMPORTANT INFO - PLEASE READ
-
+***IMPORTANT INFO - PLEASE READ***
 The projects are part of your design project worth 2 credit points. As such they run in parallel to the actual course. So be aware that the due date for project and homework might be very close to each other! Start early and do not procrastinate.
 
 ---
@@ -28,50 +28,330 @@ Please consult the [RISC-V Green Sheet (PDF)](https://toast-lab.sist.shanghaite
 
 We will have 42 instructions and 6 pseudo-instructions to assemble. The instructions are:
 
-|INSTRUCTION|TYPE|OPCODE|FUNCT3|FUNCT7/IMM|OPERATION|
-|---|---|---|---|---|---|
-|add rd, rs1, rs2|R|0x33|0x0|0x00|R[rd] ← R[rs1] + R[rs2]|
-|mul rd, rs1, rs2|0x0|0x01|R[rd] ← (R[rs1] * R[rs2])[31:0]|
-|sub rd, rs1, rs2|0x0|0x20|R[rd] ← R[rs1] - R[rs2]|
-|sll rd, rs1, rs2|0x1|0x00|R[rd] ← R[rs1] << R[rs2]|
-|mulh rd, rs1, rs2|0x1|0x01|R[rd] ← (R[rs1] * R[rs2])[63:32]|
-|slt rd, rs1, rs2|0x2|0x00|R[rd] ← (R[rs1] < R[rs2]) ? 1 : 0|
-|sltu rd, rs1, rs2|0x3|0x00|R[rd] ← (U(R[rs1]) < U(R[rs2])) ? 1 : 0|
-|xor rd, rs1, rs2|0x4|0x00|R[rd] ← R[rs1] ^ R[rs2]|
-|div rd, rs1, rs2|0x4|0x01|R[rd] ← R[rs1] / R[rs2]|
-|srl rd, rs1, rs2|0x5|0x00|R[rd] ← R[rs1] >> R[rs2]|
-|sra rd, rs1, rs2|0x5|0x20|R[rd] ← R[rs1] >> R[rs2]|
-|or rd, rs1, rs2|0x6|0x00|R[rd] ← R[rs1] \| R[rs2]|
-|rem rd, rs1, rs2|0x6|0x01|R[rd] ← R[rs1] % R[rs2]|
-|and rd, rs1, rs2|0x7|0x00|R[rd] ← R[rs1] & R[rs2]|
-|lb rd, offset(rs1)|I|0x03|0x0||R[rd] ← SignExt(Mem(R[rs1] + offset, byte))|
-|lh rd, offset(rs1)|0x1||R[rd] ← SignExt(Mem(R[rs1] + offset, half))|
-|lw rd, offset(rs1)|0x2||R[rd] ← Mem(R[rs1] + offset, word)|
-|lbu rd, offset(rs1)|0x4||R[rd] ← U(Mem(R[rs1] + offset, byte))|
-|lhu rd, offset(rs1)|0x5||R[rd] ← U(Mem(R[rs1] + offset, half))|
-|addi rd, rs1, imm|0x13|0x0||R[rd] ← R[rs1] + imm|
-|slli rd, rs1, imm|0x1|0x00|R[rd] ← R[rs1] << imm|
-|slti rd, rs1, imm|0x2||R[rd] ← (R[rs1] < imm) ? 1 : 0|
-|sltiu rd, rs1, imm|0x3||R[rd] ← (U(R[rs1]) < U(imm)) ? 1 : 0|
-|xori rd, rs1, imm|0x4||R[rd] ← R[rs1] ^ imm|
-|srli rd, rs1, imm|0x5|0x00|R[rd] ← R[rs1] >> imm|
-|srai rd, rs1, imm|0x5|0x20|R[rd] ← R[rs1] >> imm|
-|ori rd, rs1, imm|0x6||R[rd] ← R[rs1] \| imm|
-|andi rd, rs1, imm|0x7||R[rd] ← R[rs1] & imm|
-|jalr rd, rs1, imm|0x67|0x0||R[rd] ← PC + 4  <br>PC ← R[rs1] + imm|
-|ecall|0x73|0x0|0x000|(Transfers control to operating system)  <br>a0 = 1 is print value of a1 as an integer.  <br>a0 = 4 is print the string at address a1.  <br>a0 = 10 is exit or end of code indicator.  <br>a0 = 11 is print value of a1 as a character.|
-|sb rs2, offset(rs1)|S|0x23|0x0||Mem(R[rs1] + offset) ← R[rs2][7:0]|
-|sh rs2, offset(rs1)|0x1||Mem(R[rs1] + offset) ← R[rs2][15:0]|
-|sw rs2, offset(rs1)|0x2||Mem(R[rs1] + offset) ← R[rs2]|
-|beq rs1, rs2, offset|SB|0x63|0x0||if(R[rs1] == R[rs2])  <br> PC ← PC + {offset, 1b'0}|
-|bne rs1, rs2, offset|0x1||if(R[rs1] != R[rs2])  <br> PC ← PC + {offset, 1b'0}|
-|blt rs1, rs2, offset|0x4||if(R[rs1] < R[rs2])  <br> PC ← PC + {offset, 1b'0}|
-|bge rs1, rs2, offset|0x5||if(R[rs1] >= R[rs2])  <br> PC ← PC + {offset, 1b'0}|
-|bltu rs1, rs2, offset|0x6||if(U(R[rs1]) < U(R[rs2]))  <br> PC ← PC + {offset, 1b'0}|
-|bgeu rs1, rs2, offset|0x7||if(U(R[rs1]) >= U(R[rs2]))  <br> PC ← PC + {offset, 1b'0}|
-|auipc rd, offset|U|0x17|||R[rd] ← PC + {offset, 12b'0}|
-|lui rd, offset|0x37|||R[rd] ← {offset, 12b'0}|
-|jal rd, imm|UJ|0x6f|||R[rd] ← PC + 4  <br>PC ← PC + {imm, 1b'0}|
+<table>
+  <thead>
+      <tr>
+          <td>Instruction</td>
+          <td>Type</td>
+          <td>Opcode</td>
+          <td>Funct3</td>
+          <td>Funct7/IMM</td>
+          <td>Operation</td>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><span class="inst">add</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td rowspan="14">R</td>
+          <td rowspan="14"><span>0x33</span></td>
+          <td>0x0</td>
+          <td>0x00</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] + <span class="vars">R</span>[<span class="rgtr">rs2</span>]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">mul</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x0</td>
+          <td>0x01</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← (<span class="vars">R</span>[<span class="rgtr">rs1</span>] * <span class="vars">R</span>[<span class="rgtr">rs2</span>])[31:0]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">sub</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x0</td>
+          <td>0x20</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] - <span class="vars">R</span>[<span class="rgtr">rs2</span>]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">sll</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x1</td>
+          <td>0x00</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] &lt;&lt; <span class="vars">R</span>[<span>rs2</span>]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">mulh</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x1</td>
+          <td>0x01</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← (<span class="vars">R</span>[<span class="rgtr">rs1</span>] * <span class="vars">R</span>[<span class="rgtr">rs2</span>])[63:32]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">slt</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x2</td>
+          <td>0x00</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← (<span class="vars">R</span>[<span class="rgtr">rs1</span>] &lt; <span class="vars">R</span>[<span class="rgtr">rs2</span>]) ? 1 : 0</td>
+      </tr>
+      <tr>
+          <td><span class="inst">sltu</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x3</td>
+          <td>0x00</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← (<span class="func">U</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>]) &lt; <span class="func">U</span>(<span class="vars">R</span>[<span class="rgtr">rs2</span>])) ? 1 : 0</td>
+      </tr>
+      <tr>
+          <td><span class="inst">xor</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x4</td>
+          <td>0x00</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] ^ <span class="vars">R</span>[<span class="rgtr">rs2</span>]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">div</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x4</td>
+          <td>0x01</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] / <span class="vars">R</span>[<span class="rgtr">rs2</span>]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">srl</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x5</td>
+          <td>0x00</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] &gt;&gt; <span class="vars">R</span>[<span class="rgtr">rs2</span>]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">sra</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x5</td>
+          <td>0x20</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] &gt;&gt; <span class="vars">R</span>[<span class="rgtr">rs2</span>]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">or</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x6</td>
+          <td>0x00</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] | <span class="vars">R</span>[<span class="rgtr">rs2</span>]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">rem</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x6</td>
+          <td>0x01</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← (<span class="vars">R</span>[<span class="rgtr">rs1</span>] % <span class="vars">R</span>[<span class="rgtr">rs2</span>]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">and</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span></td>
+          <td>0x7</td>
+          <td>0x00</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] &amp; <span class="vars">R</span>[<span class="rgtr">rs2</span>]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">lb</span> <span class="rgtr">rd</span>, <span class="immd">offset</span>(<span class="rgtr">rs1</span>)</td>
+          <td rowspan="16">I</td>
+          <td rowspan="5"><span>0x03</span></td>
+          <td>0x0</td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="func">SignExt</span>(<span class="func">Mem</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>] + <span class="immd">offset</span>, <span class="lite">byte</span>))</td>
+      </tr>
+      <tr>
+          <td><span class="inst">lh</span> <span class="rgtr">rd</span>, <span class="immd">offset</span>(<span class="rgtr">rs1</span>)</td>
+          <td>0x1</td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="func">SignExt</span>(<span class="func">Mem</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>] + <span class="immd">offset</span>, <span class="lite">half</span>))</td>
+      </tr>
+      <tr>
+          <td><span class="inst">lw</span> <span class="rgtr">rd</span>, <span class="immd">offset</span>(<span class="rgtr">rs1</span>)</td>
+          <td>0x2</td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="func">Mem</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>] + <span class="immd">offset</span>, <span class="lite">word</span>)</td>
+      </tr>
+      <tr>
+          <td><span class="inst">lbu</span> <span class="rgtr">rd</span>, <span class="immd">offset</span>(<span class="rgtr">rs1</span>)</td>
+          <td>0x4</td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="func">U</span>(<span class="func">Mem</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>] + <span class="immd">offset</span>, <span class="lite">byte</span>))</td>
+      </tr>
+      <tr>
+          <td><span class="inst">lhu</span> <span class="rgtr">rd</span>, <span class="immd">offset</span>(<span class="rgtr">rs1</span>)</td>
+          <td>0x5</td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="func">U</span>(<span class="func">Mem</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>] + <span class="immd">offset</span>, <span class="lite">half</span>))</td>
+      </tr>
+      <tr>
+          <td><span class="inst">addi</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="immd">imm</span></td>
+          <td rowspan="9">0x13</td>
+          <td>0x0</td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] + <span class="immd">imm</span></td>
+      </tr>
+      <tr>
+          <td><span class="inst">slli</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="immd">imm</span></td>
+          <td>0x1</td>
+          <td>0x00</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] &lt;&lt; <span class="immd">imm</span></td>
+      </tr>
+      <tr>
+          <td><span class="inst">slti</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="immd">imm</span></td>
+          <td>0x2</td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← (<span class="vars">R</span>[<span class="rgtr">rs1</span>] &lt; <span class="immd">imm</span>) ? 1 : 0</td>
+      </tr>
+      <tr>
+          <td><span class="inst">sltiu</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="immd">imm</span></td>
+          <td>0x3</td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← (<span class="func">U</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>]) &lt; <span class="func">U</span>(<span class="immd">imm</span>)) ? 1 : 0 </td>
+      </tr>
+      <tr>
+          <td><span class="inst">xori</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="immd">imm</span></td>
+          <td>0x4</td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] ^ <span class="immd">imm</span></td>
+      </tr>
+      <tr>
+          <td><span class="inst">srli</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="immd">imm</span></td>
+          <td>0x5</td>
+          <td>0x00</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] &gt;&gt; <span class="immd">imm</span></td>
+      </tr>
+      <tr>
+          <td><span class="inst">srai</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="immd">imm</span></td>
+          <td>0x5</td>
+          <td>0x20</td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] &gt;&gt; <span class="immd">imm</span></td>
+      </tr>
+      <tr>
+          <td><span class="inst">ori</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="immd">imm</span></td>
+          <td>0x6</td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] | <span class="immd">imm</span></td>
+      </tr>
+      <tr>
+          <td><span class="inst">andi</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="immd">imm</span></td>
+          <td>0x7</td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] &amp; <span class="immd">imm</span></td>
+      </tr>
+      <tr>
+          <td><span class="inst">jalr</span> <span class="rgtr">rd</span>, <span class="rgtr">rs1</span>, <span class="immd">imm</span></td>
+          <td>0x67</td>
+          <td>0x0</td>
+          <td></td>
+          <td class="c8">
+              <span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">PC</span>  +  <span class="lite">4</span>
+              <br>
+              <span class="vars">PC</span> ← <span class="vars">R</span>[<span class="rgtr">rs1</span>] + <span class="immd">imm</span>
+          </td>
+      </tr>
+      <tr>
+          <td><span class="inst">ecall</span>
+          </td><td>0x73</td>
+          <td>0x0</td>
+          <td>0x000</td>
+          <td class="c8">
+              <span>(Transfers control to operating system)</span>
+              <br>
+              <span class="rgtr">a0</span> = <span class="immd">1</span> is print value of <span class="rgtr">a1</span> as an integer.
+              <br>
+              <span class="rgtr">a0</span> = <span class="immd">4</span> is print the string at address <span class="rgtr">a1</span>.
+              <br>
+              <span class="rgtr">a0</span> = <span class="immd">10</span> is exit or end of code indicator.
+              <br>
+              <span class="rgtr">a0</span> = <span class="immd">11</span> is print value of <span class="rgtr">a1</span> as a character.
+          </td>
+      </tr>
+      <tr>
+          <td><span class="inst">sb</span> <span class="rgtr">rs2</span>, <span class="immd">offset</span>(<span class="rgtr">rs1</span>)</td>
+          <td rowspan="3">S</td>
+          <td rowspan="3">0x23</td>
+          <td>0x0</td>
+          <td></td>
+          <td><span class="func">Mem</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>] + <span class="immd">offset</span>) ← <span class="vars">R</span>[<span class="rgtr">rs2</span>][7:0]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">sh</span> <span class="rgtr">rs2</span>, <span class="immd">offset</span>(<span class="rgtr">rs1</span>)</td>
+          <td>0x1</td>
+          <td></td>
+          <td><span class="func">Mem</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>] + <span class="immd">offset</span>) ← <span class="vars">R</span>[<span class="rgtr">rs2</span>][15:0]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">sw</span> <span class="rgtr">rs2</span>, <span class="immd">offset</span>(<span class="rgtr">rs1</span>)</td>
+          <td>0x2</td>
+          <td></td>
+          <td><span class="func">Mem</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>] + <span class="immd">offset</span>) ← <span class="vars">R</span>[<span class="rgtr">rs2</span>]</td>
+      </tr>
+      <tr>
+          <td><span class="inst">beq</span> <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span>, <span class="immd">offset</span></td>
+          <td rowspan="6">SB</td>
+          <td rowspan="6">0x63</td>
+          <td>0x0</td>
+          <td></td>
+          <td class="c8">
+              if(<span class="vars">R</span>[<span class="rgtr">rs1</span>] == <span class="vars">R</span>[<span class="rgtr">rs2</span>]) 
+              <br>
+              &nbsp;<span class="vars">PC</span> ← <span class="vars">PC</span> + {<span class="immd">offset</span>, 1b'0}
+          </td>
+      </tr>
+      <tr>
+          <td><span class="inst">bne</span> <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span>, <span class="immd">offset</span></td>
+          <td>0x1</td>
+          <td></td>
+          <td class="c8">
+              if(<span class="vars">R</span>[<span class="rgtr">rs1</span>] != <span class="vars">R</span>[<span class="rgtr">rs2</span>]) 
+              <br>
+              &nbsp;<span class="vars">PC</span> ← <span class="vars">PC</span> + {<span class="immd">offset</span>, 1b'0}
+          </td>
+      </tr>
+      <tr>
+          <td><span class="inst">blt</span> <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span>, <span class="immd">offset</span></td>
+          <td>0x4</td>
+          <td></td>
+          <td class="c8">
+              if(<span class="vars">R</span>[<span class="rgtr">rs1</span>] &lt; <span class="vars">R</span>[<span class="rgtr">rs2</span>]) 
+              <br>
+              &nbsp;<span class="vars">PC</span> ← <span class="vars">PC</span> + {<span class="immd">offset</span>, 1b'0}
+          </td>
+      </tr>
+      <tr>
+          <td><span class="inst">bge</span> <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span>, <span class="immd">offset</span></td>
+          <td>0x5</td>
+          <td></td>
+          <td class="c8">
+              if(<span class="vars">R</span>[<span class="rgtr">rs1</span>] &gt;= <span class="vars">R</span>[<span class="rgtr">rs2</span>]) 
+              <br>
+              &nbsp;<span class="vars">PC</span> ← <span class="vars">PC</span> + {<span class="immd">offset</span>, 1b'0}
+          </td>
+      </tr>
+      <tr>
+          <td><span class="inst">bltu</span> <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span>, <span class="immd">offset</span></td>
+          <td>0x6</td>
+          <td></td>
+          <td class="c8">
+              if(<span class="func">U</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>]) &lt; <span class="func">U</span>(<span class="vars">R</span>[<span class="rgtr">rs2</span>])) 
+              <br>
+              &nbsp;<span class="vars">PC</span> ← <span class="vars">PC</span> + {<span class="immd">offset</span>, 1b'0}
+          </td>
+      </tr>
+      <tr>
+          <td><span class="inst">bgeu</span> <span class="rgtr">rs1</span>, <span class="rgtr">rs2</span>, <span class="immd">offset</span></td>
+          <td>0x7</td>
+          <td></td>
+          <td class="c8">
+              if(<span class="func">U</span>(<span class="vars">R</span>[<span class="rgtr">rs1</span>]) &gt;= <span class="func">U</span>(<span class="vars">R</span>[<span class="rgtr">rs2</span>])) 
+              <br>
+              &nbsp;<span class="vars">PC</span> ← <span class="vars">PC</span> + {<span class="immd">offset</span>, 1b'0}
+          </td>
+      </tr>
+      <tr>
+          <td><span class="inst">auipc</span> <span class="rgtr">rd</span>, <span class="immd">offset</span></td>
+          <td rowspan="2">U</td>
+          <td>0x17</td>
+          <td></td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← PC + {<span class="immd">offset</span>, 12b'0}</td>
+      </tr>
+      <tr>
+          <td><span class="inst">lui</span> <span class="rgtr">rd</span>, <span class="immd">offset</span></td>
+          <td>0x37</td>
+          <td></td>
+          <td></td>
+          <td><span class="vars">R</span>[<span class="rgtr">rd</span>] ← {<span class="immd">offset</span>, 12b'0}</td>
+      </tr>
+      <tr>
+          <td><span class="inst">jal</span> <span class="rgtr">rd</span>, <span class="immd">offset</span></td>
+          <td>UJ</td>
+          <td>0x6f</td>
+          <td></td>
+          <td></td>
+          <td class="c8">
+              <span class="vars">R</span>[<span class="rgtr">rd</span>] ← <span class="vars">PC</span>  +  <span class="lite">4</span>
+              <br>
+              <span class="vars">PC</span> ← <span class="vars">PC</span> + {<span class="immd">imm</span>, 1b'0}
+          </td>
+      </tr>
+  </tbody>
+</table>
 
 **NOTE:** Since our assembler is a one-pass assembler, the **offset** in **SB** and **U** type and **imm** in **UJ** type will be integers.
 
@@ -216,7 +496,7 @@ First type RISC-V instructions at the editor page. Then at the simulator page, y
 
 ## Submission
 
-You should submit your code via Github. Please follow the guidance in Gradescope to submit your codes on Github. Note that we will not use your main.c or Makefile for grading. The compilation flag will be -Wpedantic -Wall -Wextra -Wvla -Werror -std=c11.
+You should submit your code via Github. Please follow the guidance in Gradescope to submit your codes on Github. Note that we will not use your main.c or Makefile for grading. The compilation flag will be `-Wpedantic -Wall -Wextra -Wvla -Werror -std=c11`.
 
 ---
 
