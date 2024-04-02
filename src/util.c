@@ -479,9 +479,12 @@ static bool syntaxCheck(const ASTNode *inst_ast)
     switch (inst_ast->type)
     {
         case NODE_INST_R:
-        case NODE_INST_SB:
         {
             if (inst_ast->fir == NULL || inst_ast->sec == NULL || inst_ast->thi == NULL) { return false; }
+            else if (inst_ast->fir->type != NODE_REG || inst_ast->sec->type != NODE_REG || inst_ast->thi->type != NODE_REG)
+            {
+                return false;
+            }
             break;
         }
         case NODE_INST_I:
@@ -491,19 +494,46 @@ static bool syntaxCheck(const ASTNode *inst_ast)
                 if (inst_ast->fir != NULL || inst_ast->sec != NULL || inst_ast->thi != NULL) { return false; }
             }
             else if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
-            else if (inst_ast->sec->type != NODE_ADDR && inst_ast->thi == NULL) { return false; }
+            else if (inst_ast->fir->type != NODE_REG)
+            {
+                return false;
+            }
+            else if (inst_ast->thi == NULL && inst_ast->sec->type != NODE_ADDR)
+            {
+                return false;
+            }
+            else if (inst_ast->sec->type == NODE_REG && inst_ast->thi->type != NODE_IMME)
+            {
+                return false;
+            }
             break;
         }
         case NODE_INST_S:
         {
             if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
-            else if (inst_ast->sec->type != NODE_ADDR && inst_ast->thi == NULL) { return false; }
+            else if (inst_ast->sec->type != NODE_ADDR || inst_ast->thi != NULL)
+            {
+                return false;
+            }
+            break;
+        }
+        case NODE_INST_SB:
+        {
+            if (inst_ast->fir == NULL || inst_ast->sec == NULL || inst_ast->thi == NULL) { return false; }
+            else if (inst_ast->fir->type != NODE_REG || inst_ast->sec->type != NODE_REG || inst_ast->thi->type != NODE_IMME)
+            {
+                return false;
+            }
             break;
         }
         case NODE_INST_U:
         case NODE_INST_UJ:
         {
             if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
+            else if (inst_ast->sec->type != NODE_REG && inst_ast->sec->type != NODE_IMME && inst_ast->thi != NULL)
+            {
+                return false;
+            }
             break;
         }
         default:
