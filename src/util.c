@@ -669,8 +669,23 @@ static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
 
 static machineCode encode_S(const ASTNode *inst_node, size_t inst_ID)
 {
-    return (machineCode) inst_node->type + inst_ID;
+    if (inst_node == NULL || inst_node->type != NODE_INST_S) { exit(EXIT_FAILURE); }
+
+    size_t inst_inID = inst_ID - SB;
+    // Determine the opcode by if the tree contains a ADDR node
+    uint16_t opcode = 0x23;
+
+    uint16_t func3 = inst_inID;
+
+    uint16_t rs2 = encodeRegister(inst_node->fir);
+    uint16_t rs1 = encodeRegister(inst_node->sec->sec);
+    uint16_t imme = encodeImmediate(inst_node->sec->fir);
+    uint16_t imm_11_5 = (imme >> 5);
+    uint16_t imm_4_0 = imme & 0x1F;
+
+    return (imm_11_5 << 25) | (rs2 << 20) | (rs1 << 15) | (func3 << 12) | (imm_4_0 << 7) | opcode;
 }
+
 static machineCode encode_SB(const ASTNode *inst_node, size_t inst_ID)
 {
     return (machineCode) inst_node->type + inst_ID;
