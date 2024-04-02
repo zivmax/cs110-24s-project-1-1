@@ -1,3 +1,4 @@
+sra x30 x31 zero
 add a0 a0 a1
 add x0 x1 x2
 mul x3 x4 x5
