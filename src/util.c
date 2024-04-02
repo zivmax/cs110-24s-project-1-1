@@ -397,7 +397,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         }
         case J:
         {
-            sprintf(temp_inst_str, "jal ra %s", expanding_inst->fir->value);
+            sprintf(temp_inst_str, "jal x0 %s", expanding_inst->fir->value);
             freeNodeChildren(expanding_inst);
             tokenize(temp_inst_str, tokens);
             parse(tokens, expanding_inst);
@@ -405,7 +405,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
         }
         case JR:
         {
-            sprintf(temp_inst_str, "jalr ra %s 0", expanding_inst->fir->value);
+            sprintf(temp_inst_str, "jalr x0 %s 0", expanding_inst->fir->value);
             freeNodeChildren(expanding_inst);
             tokenize(temp_inst_str, tokens);
             parse(tokens, expanding_inst);
