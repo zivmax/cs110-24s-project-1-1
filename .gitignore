@@ -5,6 +5,7 @@ build/*
 main
 test/parse_test
 test/tokenize_test
+output.txt
 
 ### C template
 # Prerequisites
