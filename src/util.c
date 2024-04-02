@@ -740,7 +740,7 @@ static machineCode encode_U(const ASTNode *inst_node, size_t inst_ID)
     uint16_t opcode = (inst_inID == 0) ? 0x17 : 0x37;
 
     uint16_t rd = encodeRegister(inst_node->fir);
-    uint16_t imme = encodeImmediate(inst_node->sec);
+    uint32_t imme = encodeImmediate(inst_node->sec);
 
     return (imme << 12) | (rd << 7) | opcode;
 }
