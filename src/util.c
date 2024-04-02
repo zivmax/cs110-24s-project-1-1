@@ -735,7 +735,18 @@ static machineCode encode_U(const ASTNode *inst_node, size_t inst_ID)
 
 static machineCode encode_UJ(const ASTNode *inst_node, size_t inst_ID)
 {
-    return (machineCode) inst_node->type + inst_ID;
+    if (inst_node == NULL || inst_node->type != NODE_INST_UJ) { exit(EXIT_FAILURE); }
+    size_t inst_inID = inst_ID - JAL;
+    uint16_t opcode = (inst_inID == 0) ? 0x6f: 0;
+
+    uint16_t rd = encodeRegister(inst_node->fir);
+    uint16_t imme = encodeImmediate(inst_node->sec);
+    uint16_t imm_20 = (imme >> 20);
+    uint16_t imm_10_1 = (imme >> 1) & 0x3FF;
+    uint16_t imm_11 = (imme >> 11) & 0x1;
+    uint16_t imm_19_12 = (imme >> 12) & 0xFF;
+
+    return (imm_20 << 31) | (imm_10_1 << 21) | (imm_11 << 20) | (imm_19_12 << 12) | (rd << 7) | opcode;
 }
 
 static machineCode encodeInstruction(ASTNode *inst_node)
