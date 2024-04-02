@@ -519,7 +519,7 @@ static bool syntaxCheck(const ASTNode *inst_ast)
         case NODE_INST_UJ:
         {
             if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
-            else if (inst_ast->sec->type != NODE_REG && inst_ast->sec->type != NODE_IMME && inst_ast->thi != NULL)
+            else if (inst_ast->fir->type != NODE_REG && inst_ast->sec->type != NODE_IMME && inst_ast->thi != NULL)
             {
                 return false;
             }
