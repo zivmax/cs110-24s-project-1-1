@@ -596,9 +596,8 @@ static machineCode encode_R(const ASTNode *inst_node, size_t inst_ID)
 
     uint16_t func3 = 0;
     uint16_t func7 = 0;
-    size_t j = 0;
-    size_t spliter[] = {3, 5, 6, 7, 9, 11, 13};
-    for (size_t i = 0; i <= inst_inID; i++, j++)
+    size_t spliter[] = {3, 5, 6, 7, 9, 11, 13}; // Defines the index of the first inst sharing same func3.
+    for (size_t i = 1, j = 1; i <= inst_inID; i++, j++)
     {
         if (inArray(spliter, sizeof(spliter) / sizeof(spliter[0]), i))
         {
@@ -627,16 +626,23 @@ static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
     size_t inst_inID = inst_ID - LB;
     // Determine the opcode by if the tree contains a ADDR node
     uint16_t opcode = (inst_node->sec->type == NODE_ADDR) ? 0x03 : 0x13;
-    opcode = (inst_inID == 14) ? 0x67 : opcode; // Handle special case "jalr"
-    if (inst_inID == 15) { return 0x73; }       // Handle special case "ecall"
+    opcode = (inst_ID == JALR) ? 0x67 : opcode; // Handle special case "jalr"
+    if (inst_ID == ECALL) { return 0x73; }      // Handle special case "ecall"
 
     uint16_t func3 = 0;
+    uint16_t func7 = (inst_ID == SRAI) ? 0x20 : 0;
     if (inst_inID < 14)
     {
-        size_t spliter[] = {1, 2, 3, 4, 5, 7};
-        for (size_t i = 0; i <= inst_inID; i++)
+        for (size_t i = 1, j = 1; i <= inst_inID; i++, j++)
         {
-            func3 += (inArray(spliter, sizeof(spliter) / sizeof(spliter[0]), i)) ? 0x1 : 0;
+            // `j` is the inner order sharing same opcode.
+            if (i < 5) { func3 += (j == 3) ? 0x2 : 0x1; }
+            else { func3 += (j == 6) ? 0x0 : 0x1; }
+            if (i == 5)
+            {
+                func3 = 0x0;
+                j = 0;
+            }
         }
     }
 
@@ -654,7 +660,7 @@ static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
         imme = encodeImmediate(inst_node->thi);
     }
 
-    return (imme << 20) | (rs1 << 15) | (func3 << 12) | (rd << 7) | opcode;
+    return (func7 << 25) | (imme << 20) | (rs1 << 15) | (func3 << 12) | (rd << 7) | opcode;
 }
 
 static machineCode encode_S(const ASTNode *inst_node, size_t inst_ID)
@@ -714,7 +720,6 @@ static machineCode encodeInstruction(ASTNode *inst_node)
     }
     return code;
 }
-
 
 static size_t encodeAST(ASTNode *ast_root, machineCode **codes, size_t code_count)
 {
