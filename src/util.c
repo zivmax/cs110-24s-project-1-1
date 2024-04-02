@@ -490,9 +490,9 @@ static bool syntaxCheck(const ASTNode *inst_ast)
                 {
                     if (inst_ast->thi != NULL) { return false; }
                 }
-                else if (inst_ast->sec->type == NODE_REG && inst_ast->thi->type != NODE_IMME)
+                else if (inst_ast->sec->type == NODE_REG)
                 {
-                    return false;
+                    if (inst_ast->thi->type != NODE_IMME) { return false; }
                 }
             }
             break;
@@ -500,7 +500,7 @@ static bool syntaxCheck(const ASTNode *inst_ast)
         case NODE_INST_S:
         {
             if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
-            else if (inst_ast->sec->type != NODE_ADDR || inst_ast->thi != NULL)
+            else if (inst_ast->fir->type != NODE_REG || inst_ast->sec->type != NODE_ADDR || inst_ast->thi != NULL)
             {
                 return false;
             }
