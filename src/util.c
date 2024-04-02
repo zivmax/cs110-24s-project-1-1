@@ -479,8 +479,8 @@ static bool syntaxCheck(const ASTNode *inst_ast)
             {
                 if (inst_ast->fir != NULL || inst_ast->sec != NULL || inst_ast->thi != NULL) { return false; }
             }
-            else if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
-            else if (inst_ast->fir->type != NODE_REG && inst_ast->sec->type != NODE_ADDR)
+            else if (inst_ast->fir == NULL || inst_ast->sec == NULL || inst_ast->fir->type != NODE_REG) { return false; }
+            else if (inst_ast->sec->type != NODE_REG && inst_ast->sec->type != NODE_ADDR)
             {
                 return false;
             }
