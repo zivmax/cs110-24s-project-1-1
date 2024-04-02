@@ -1,3 +1,4 @@
+ecall
 sltiu a2 t0 9
 slli s6 s7 4
 slti s8 s9 12
