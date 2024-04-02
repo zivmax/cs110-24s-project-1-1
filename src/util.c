@@ -460,7 +460,7 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
  * @param inst_ast The ASTNode representing the instruction.
  * @return True if the syntax is valid, false otherwise.
  */
-static bool syntaxCheck(ASTNode *inst_ast)
+static bool syntaxCheck(const ASTNode *inst_ast)
 {
     if (inst_ast == NULL) { exit(EXIT_FAILURE); }
 
@@ -473,10 +473,19 @@ static bool syntaxCheck(ASTNode *inst_ast)
             break;
         }
         case NODE_INST_I:
+        {
+            if (strcmp(inst_ast->value, "ecall") == 0)
+            {
+                if (inst_ast->fir != NULL || inst_ast->sec != NULL || inst_ast->thi != NULL) { return false; }
+            }
+            else if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
+            else if (inst_ast->sec->type != NODE_ADDR && inst_ast->thi == NULL) { return false; }
+            break;
+        }
         case NODE_INST_S:
         {
             if (inst_ast->fir == NULL || inst_ast->sec == NULL) { return false; }
-            if (inst_ast->sec->type != NODE_ADDR && inst_ast->thi == NULL) { return false; }
+            else if (inst_ast->sec->type != NODE_ADDR && inst_ast->thi == NULL) { return false; }
             break;
         }
         case NODE_INST_U:
