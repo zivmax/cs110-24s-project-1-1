@@ -638,13 +638,13 @@ static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
 
     size_t inst_inID = inst_ID - LB;
     // Determine the opcode by if the tree contains a ADDR node
+    if (inst_ID == ECALL) { return 0x73; }      // Handle special case "ecall"
     uint16_t opcode = (inst_node->sec->type == NODE_ADDR) ? 0x03 : 0x13;
     opcode = (inst_ID == JALR) ? 0x67 : opcode; // Handle special case "jalr"
-    if (inst_ID == ECALL) { return 0x73; }      // Handle special case "ecall"
 
     uint16_t func3 = 0;
     uint16_t func7 = (inst_ID == SRAI) ? 0x20 : 0;
-    if (inst_inID < 14)
+    if (inst_ID < JALR)
     {
         for (size_t i = 1, j = 1; i <= inst_inID; i++, j++)
         {
