@@ -568,29 +568,45 @@ static machineCode encode_UJ(const ASTNode *inst_node)
     return (machineCode) inst_node->type;
 }
 
-static size_t encodeInstruction(const ASTNode *inst_node)
+static machineCode encodeInstruction(ASTNode *inst_node)
 {
     if (inst_node == NULL) { exit(EXIT_FAILURE); }
+
+    // Convert instruction into the corresponding ID
+    size_t inst_id;
+    for (inst_id = 0; inst_id < sizeof(INST) / sizeof(INST[0]); ++inst_id)
+    {
+        if (strcmp(inst_node->value, INST[inst_id]) == 0)
+        {
+            break;
+        }
+    }
 
     machineCode code = 0;
     switch (inst_node->type)
     {
         case NODE_INST_R:
+            sprintf(inst_node->value, "%lu", inst_id - ADD);
             code = encode_R(inst_node);
             break;
         case NODE_INST_I:
+            sprintf(inst_node->value, "%lu", inst_id - LB);
             code = encode_I(inst_node);
             break;
         case NODE_INST_S:
+            sprintf(inst_node->value, "%lu", inst_id - SB);
             code = encode_S(inst_node);
             break;
         case NODE_INST_SB:
+            sprintf(inst_node->value, "%lu", inst_id - BEQ);
             code = encode_SB(inst_node);
             break;
         case NODE_INST_U:
+            sprintf(inst_node->value, "%lu", inst_id - AUIPC);
             code = encode_U(inst_node);
             break;
         case NODE_INST_UJ:
+            sprintf(inst_node->value, "%lu", inst_id - JAL);
             code = encode_UJ(inst_node);
             break;
         default:
@@ -622,9 +638,9 @@ size_t encode(ASTNode *ast_root, machineCode **codes) { return encodeAST(ast_roo
 // End Encoding Utility Functions
 
 
-// Begin Printing Utility Functions (!!!DON'T TOUCH!!!)
+// Begin Printing Utility Functions                         (!!! DON'T TOUCH !!!)
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 void dump_code(FILE *file_, uint32_t code) { fprintf(file_, "0x%.8X\n", code); }
 void dump_error_information(FILE *file_) { fprintf(file_, "Assembling Error\n"); }
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-// End Printing Utility Functions (!!!DON'T TOUCH!!!)
+// End Printing Utility Functions                           (!!! DON'T TOUCH !!!)
