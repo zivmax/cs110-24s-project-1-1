@@ -48,5 +48,5 @@ jr ra
 beqz a0 100
 bnez t0 -100
 mv x9 x10
-li a0 -2049
 li a0 2048
+li a0 -2049
