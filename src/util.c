@@ -266,7 +266,7 @@ static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
     inst_node->type = (compare_count <= AND)     ? NODE_INST_R
                       : (compare_count <= ECALL) ? NODE_INST_I
                       : (compare_count <= SW)    ? NODE_INST_S
-                      : (compare_count <= AUIPC) ? NODE_INST_SB
+                      : (compare_count <= BGEU) ? NODE_INST_SB
                       : (compare_count <= LUI)   ? NODE_INST_U
                       : (compare_count <= JAL)   ? NODE_INST_UJ
                                                  : NODE_INST_PSEUDO;
