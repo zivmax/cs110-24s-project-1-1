@@ -17,7 +17,7 @@ int assembler(FILE *input_file, FILE *output_file)
             size_t code_num = encode(ast_root, &machine_codes);
             for (size_t i = 0; i < code_num; i++)
             {
-                fprintf(output_file, "%08x\n", machine_codes[i]);
+                dump_code(output_file, machine_codes[i]);
             }
             free(machine_codes);
         }
