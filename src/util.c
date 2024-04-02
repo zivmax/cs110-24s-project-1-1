@@ -536,7 +536,7 @@ static size_t encodeRegister(const ASTNode *reg_node)
     return 32; // Invalid register
 }
 
-static size_t encodeImmediate(const ASTNode *imme_node)
+static int encodeImmediate(const ASTNode *imme_node)
 {
     if (imme_node == NULL || imme_node->type != NODE_IMME) { exit(EXIT_FAILURE); }
     // Convert the value to an integer
