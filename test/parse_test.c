@@ -82,13 +82,18 @@ void process_line(char *line)
 {
     Token *tokens = (Token *) calloc(4, sizeof(Token));
     ASTNode *ast_root = (ASTNode *) calloc(1, sizeof(ASTNode));
-    
-    tokenize(line, tokens);
-    parse(tokens, ast_root);
-    
-    print_tree(ast_root, 0);
-    printf("\n");
-    
+
+    if (tokenize(line, tokens) != 0 && parse(tokens, ast_root) != 0)
+    {
+
+        print_tree(ast_root, 0);
+        printf("\n");
+    }
+    else
+    {
+        printf("!!! Error in: %s !!!\n\n", line);
+    }
+
     free(tokens);
     free_AST(&ast_root);
 }

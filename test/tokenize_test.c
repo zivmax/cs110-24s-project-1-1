@@ -28,10 +28,18 @@ void process_line(char *line)
     Token *tokens = (Token *) calloc(4, sizeof(Token));
     int tok_count = tokenize(line, tokens);
 
-    for (int i = 0; i < tok_count; ++i)
+    if (tok_count != 0)
     {
-        print_token(&tokens[i]);
+        for (int i = 0; i < tok_count; ++i)
+        {
+            print_token(&tokens[i]);
+        }
     }
+    else
+    {
+        printf("!!! Error in: %s !!!\n", line);
+    }
+    
     printf("\n");
     free(tokens);
 }
