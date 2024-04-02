@@ -416,7 +416,21 @@ static void expandPseudoInstruction(ASTNode *expanding_inst)
             uint32_t imm = atoi(expanding_inst->sec->value);
             uint32_t upper_imm = imm >> 12;
             uint32_t lower_imm = imm & 0xFFF;
-            if (upper_imm == 0)
+            // Handle special case 2048
+            if (upper_imm == 0 && lower_imm == 2048)
+            {
+                sprintf(temp_inst_str, "lui %s, 1", expanding_inst->fir->value);
+                freeNodeChildren(expanding_inst);
+                tokenize(temp_inst_str, tokens);
+                parse(tokens, expanding_inst);
+
+                ASTNode *new_inst = (ASTNode *) calloc(1, sizeof(ASTNode));
+                sprintf(temp_inst_str, "addi %s, %s, -2048", expanding_inst->fir->value, expanding_inst->fir->value);
+                tokenize(temp_inst_str, tokens);
+                parse(tokens, new_inst);
+                expanding_inst->relay = new_inst;
+            }
+            else if (upper_imm == 0)
             {
                 sprintf(temp_inst_str, "addi %s, %s, %d", expanding_inst->fir->value, "zero", lower_imm);
                 freeNodeChildren(expanding_inst);
