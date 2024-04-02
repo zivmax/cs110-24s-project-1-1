@@ -730,7 +730,7 @@ static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
     bool is_shift_inst = (inst_ID == SLLI || inst_ID == SRLI || inst_ID == SRAI);
     if (is_shift_inst)
     {
-        if (!(0 < imme && imme <= 31)) { return 0; }
+        if (!(0 <= imme && imme <= 31)) { return 0; }
     }
     else
     {
