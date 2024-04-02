@@ -486,14 +486,8 @@ static bool syntaxCheck(const ASTNode *inst_ast)
             }
             else
             {
-                if (inst_ast->sec->type == NODE_ADDR)
-                {
-                    if (inst_ast->thi != NULL) { return false; }
-                }
-                else if (inst_ast->sec->type == NODE_REG)
-                {
-                    if (inst_ast->thi->type != NODE_IMME) { return false; }
-                }
+                if (inst_ast->sec->type == NODE_ADDR && inst_ast->thi != NULL) { return false; }
+                else if (inst_ast->sec->type == NODE_REG && inst_ast->thi->type != NODE_IMME) { return false; }
             }
             break;
         }
@@ -808,7 +802,7 @@ static machineCode encode_UJ(const ASTNode *inst_node, size_t inst_ID)
 
     uint16_t rd = encodeRegister(inst_node->fir);
     int imme = encodeImmediate(inst_node->sec);
-    if (!(-1048575 <= imme && imme <= 1048575)) { return 0; }
+    if (!(-1048576 <= imme && imme <= 1048575)) { return 0; }
     uint16_t imm_20 = (imme >> 20);
     uint16_t imm_10_1 = (imme >> 1) & 0x3FF;
     uint16_t imm_11 = (imme >> 11) & 0x1;
