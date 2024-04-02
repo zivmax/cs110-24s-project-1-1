@@ -266,7 +266,7 @@ static void parseInstruction(Token *inst_tok, ASTNode *inst_node)
     inst_node->type = (compare_count <= AND)     ? NODE_INST_R
                       : (compare_count <= ECALL) ? NODE_INST_I
                       : (compare_count <= SW)    ? NODE_INST_S
-                      : (compare_count <= BGEU) ? NODE_INST_SB
+                      : (compare_count <= BGEU)  ? NODE_INST_SB
                       : (compare_count <= LUI)   ? NODE_INST_U
                       : (compare_count <= JAL)   ? NODE_INST_UJ
                                                  : NODE_INST_PSEUDO;
@@ -722,8 +722,17 @@ static machineCode encode_SB(const ASTNode *inst_node, size_t inst_ID)
 
 static machineCode encode_U(const ASTNode *inst_node, size_t inst_ID)
 {
-    return (machineCode) inst_node->type + inst_ID;
+    if (inst_node == NULL || inst_node->type != NODE_INST_U) { exit(EXIT_FAILURE); }
+
+    size_t inst_inID = inst_ID - AUIPC;
+    uint16_t opcode = (inst_inID == 0) ? 0x17 : 0x37;
+
+    uint16_t rd = encodeRegister(inst_node->fir);
+    uint16_t imme = encodeImmediate(inst_node->sec);
+
+    return (imme << 12) | (rd << 7) | opcode;
 }
+
 static machineCode encode_UJ(const ASTNode *inst_node, size_t inst_ID)
 {
     return (machineCode) inst_node->type + inst_ID;
