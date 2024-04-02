@@ -607,7 +607,7 @@ static machineCode encode_R(const ASTNode *inst_node, size_t inst_ID)
 
     uint16_t func3 = 0;
     uint16_t func7 = 0;
-    size_t spliter[] = {3, 5, 6, 7, 9, 12, 14}; // Defines the index of the first inst sharing same func3.
+    size_t spliter[] = {RID(SLL), RID(SLT), RID(SLTU), RID(XOR), RID(SRL), RID(OR), RID(AND)}; // Defines the index of the first inst sharing same func3.
     for (size_t i = 1, j = 1; i <= inst_inID; i++, j++)
     {
         if (inArray(spliter, sizeof(spliter) / sizeof(spliter[0]), i))

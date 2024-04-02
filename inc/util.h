@@ -57,6 +57,13 @@
 #define LI 47
 #define MV 48
 
+#define RID(x) ((x) - ADD)
+#define IID(x) ((x) - LB)
+#define SID(x) ((x) - SB)
+#define SBID(x) ((x) - BEQ)
+#define UID(x) ((x) - AUIPC)
+#define UJID(x) ((x) - JAL)
+
 // Token types
 typedef enum {
     TOKEN_UNKNOWN,
