@@ -591,6 +591,8 @@ static bool inArray(const size_t *array, size_t size, size_t value)
 
 static machineCode encode_R(const ASTNode *inst_node, size_t inst_ID)
 {
+    if (inst_node == NULL || inst_node->type != NODE_INST_R) { exit(EXIT_FAILURE); }
+
     size_t inst_inID = inst_ID - ADD;
     const uint16_t opcode = 0x33;
 
@@ -623,6 +625,8 @@ static machineCode encode_R(const ASTNode *inst_node, size_t inst_ID)
 
 static machineCode encode_I(const ASTNode *inst_node, size_t inst_ID)
 {
+    if (inst_node == NULL || inst_node->type != NODE_INST_I) { exit(EXIT_FAILURE); }
+
     size_t inst_inID = inst_ID - LB;
     // Determine the opcode by if the tree contains a ADDR node
     uint16_t opcode = (inst_node->sec->type == NODE_ADDR) ? 0x03 : 0x13;
