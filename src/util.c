@@ -526,7 +526,7 @@ size_t parse(Token *tokens, ASTNode *inst_ast)
 
 // Begin Encoding Utility Functions
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-static size_t encodeRegister(const ASTNode *reg_node)
+static uint16_t encodeRegister(const ASTNode *reg_node)
 {
     if (reg_node == NULL || reg_node->type != NODE_REG) { exit(EXIT_FAILURE); }
 
@@ -560,8 +560,45 @@ static int encodeImmediate(const ASTNode *imme_node)
     return atoi(imme_node->value);
 }
 
+static bool inArray(const size_t *array, size_t size, size_t value)
+{
+    for (size_t i = 0; i < size; i++)
+    {
+        if (array[i] == value) { return true; }
+    }
+    return false;
+}
+
 static machineCode encode_R(const ASTNode *inst_node)
 {
+    const uint16_t opcode = 0x33;
+
+    uint16_t func3 = 0;
+    uint16_t func7 = 0;
+    size_t limit = atoi(inst_node->value);
+    size_t j = 0;
+    size_t spliter[7] = {3, 5, 6, 7, 9, 11, 13};
+    for (size_t i = 0; i <= limit; i++, j++)
+    {
+        if (inArray(spliter, 7, i))
+        {
+            func3 += 0x1;
+            j = 0;
+            func7 = 0;
+        }
+        else
+        {
+            func7 += (j == 1) ? 0x01 : (j == 2) ? 0x1f
+                                                : 0;
+        }
+    }
+
+    uint16_t rd = encodeRegister(inst_node->fir);
+    uint16_t rs1 = encodeRegister(inst_node->sec);
+    uint16_t rs2 = encodeRegister(inst_node->thi);
+
+    return (func7 << 25) | (rs2 << 20) | (rs1 << 15) | (func3 << 12) | (rd << 7) | opcode;
+
     return encodeRegister(inst_node->fir);
 }
 static machineCode encode_I(const ASTNode *inst_node)
